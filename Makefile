@@ -11,7 +11,7 @@ export VBOX_ROOT_GROUP VM_ROUTERS_GROUP VM_TEMPLATES_GROUP VBOXMANAGE_BIN
 BASH_DIR := $(PROJECT_ROOT)/infrastructure/bash
 BOOTSTRAP_DIR := $(PROJECT_ROOT)/automation/scripts/bootstrap
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates
 
 help:
 	@printf '%s\n' \
@@ -40,3 +40,12 @@ ssh-keys:
 
 routeros-box:
 	"$(BOOTSTRAP_DIR)/create_mikrotik_box.sh"
+
+# Crea els dos templates Debian (server i desktop)
+create_templates:
+	"$(BASH_DIR)/create_templates.sh"
+
+# Esborra els templates (només si no tenen clons enllaçats)
+delete_templates:
+	-VBoxManage unregistervm tpl-debian-server --delete
+	-VBoxManage unregistervm tpl-debian-desktop --delete

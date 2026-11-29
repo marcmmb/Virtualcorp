@@ -1,0 +1,14 @@
+[Unit]
+Description=VirtualCorp - hostname i claus SSH del clon
+DefaultDependencies=no
+After=local-fs.target
+Before=ssh.service network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vcorp-firstboot.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
