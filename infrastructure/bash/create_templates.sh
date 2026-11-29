@@ -18,9 +18,9 @@ check_template_prereqs() {
     done
     [[ -f "${CONFIGS_DIR}/secrets.env" ]] || {
         log_error "Falta configs/secrets.env (copia secrets.env.example)"; exit 1; }
-    source "${CONFIGS_DIR}/secrets.env"
-    [[ "$SYSADMIN_PASSWORD_HASH" == '$6$'* ]] || {
-        log_error "SYSADMIN_PASSWORD_HASH no és vàlid"; exit 1; }
+    SYSADMIN_PASSWORD_HASH="$(sed -n "s/^SYSADMIN_PASSWORD_HASH='\(.*\)'\$/\1/p" "${CONFIGS_DIR}/secrets.env")"
+    [[ "${SYSADMIN_PASSWORD_HASH:0:3}" == "\$6\$" ]] || {
+        log_error "Llegit de ${CONFIGS_DIR}/secrets.env: inici=[${SYSADMIN_PASSWORD_HASH:0:3}] longitud=${#SYSADMIN_PASSWORD_HASH}"; exit 1; }
     mkdir -p "$BUILD_DIR"
 }
 
