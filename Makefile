@@ -11,7 +11,7 @@ export VBOX_ROOT_GROUP VM_ROUTERS_GROUP VM_TEMPLATES_GROUP VBOXMANAGE_BIN
 BASH_DIR := $(PROJECT_ROOT)/infrastructure/bash
 BOOTSTRAP_DIR := $(PROJECT_ROOT)/automation/scripts/bootstrap
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates deploy_equipment delete_equipment
 
 help:
 	@printf '%s\n' \
@@ -49,3 +49,11 @@ create_templates:
 delete_templates:
 	-VBoxManage unregistervm tpl-debian-server --delete
 	-VBoxManage unregistervm tpl-debian-desktop --delete
+
+# Desplega servidors, impressores, escriptoris i pve01
+deploy_equipment: create_templates
+	"$(BASH_DIR)/deploy_equipment.sh"
+
+# Esborra els equips desplegats (no els templates)
+delete_equipment:
+	"$(BASH_DIR)/deploy_equipment.sh" --delete

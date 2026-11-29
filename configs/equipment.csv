@@ -1,0 +1,27 @@
+# VirtualCorp - Delegació 15 - Inventari d'equips (clons enllaçats)
+# nom;tipus(server|printer|desktop);ram_mb;cpus;xarxa_interna;mac;ip_prevista;funcio
+dbsrv;server;1024;1;privada;0800270F0134;10.15.0.134;Servidor de bases de dades
+infosrv;server;1024;1;privada;0800270F0135;10.15.0.135;Servidor documental i fitxers
+websrv;server;1024;1;dmz;0800270F0197;10.15.0.197;Servidor web públic (DMZ)
+p1web;server;512;1;pl1;0800270F1011;10.15.1.11;Projecte 1 - servidor web
+p1db;server;512;1;pl1;0800270F1012;10.15.1.12;Projecte 1 - servidor de dades
+p2web;server;512;1;pl1;0800270F1013;10.15.1.13;Projecte 2 - servidor web
+p2db;server;512;1;pl1;0800270F1014;10.15.1.14;Projecte 2 - servidor de dades
+p3web;server;512;1;pl2;0800270F2011;10.15.2.11;Projecte 3 - servidor web
+p3db;server;512;1;pl2;0800270F2012;10.15.2.12;Projecte 3 - servidor de dades
+printer0;printer;512;1;pl0;0800270F0065;10.15.0.65;Servidor d'impressió planta baixa
+printer1;printer;512;1;pl1;0800270F1065;10.15.1.65;Servidor d'impressió planta 1
+printer2;printer;512;1;pl2;0800270F2065;10.15.2.65;Servidor d'impressió planta 2
+printer3;printer;512;1;pl3;0800270F3065;10.15.3.65;Servidor d'impressió planta 3
+expo1;desktop;1024;1;pl0;0800270F0033;10.15.0.33;Expositor 1
+expo2;desktop;1024;1;pl0;0800270F0034;10.15.0.34;Expositor 2
+expo3;desktop;1024;1;pl0;0800270F0035;10.15.0.35;Expositor 3
+expo4;desktop;1024;1;pl0;0800270F0036;10.15.0.36;Expositor 4
+conserge1;desktop;1024;1;pl0;0800270F0040;dhcp;Consergeria 1
+conserge2;desktop;1024;1;pl0;0800270F0041;dhcp;Consergeria 2
+dev1;desktop;1024;1;pl1;0800270F1101;dhcp;Desenvolupador planta 1
+dev2;desktop;1024;1;pl2;0800270F2101;dhcp;Desenvolupador planta 2
+corp1;desktop;1024;1;pl3;0800270F3101;dhcp;Departaments corporatius
+dir1;desktop;1024;1;pl3_direccio;0800270F3201;dhcp;Direcció 1
+dir2;desktop;1024;1;pl3_direccio;0800270F3202;dhcp;Direcció 2
+dir3;desktop;1024;1;pl3_direccio;0800270F3203;dhcp;Direcció 3
