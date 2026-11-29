@@ -26,6 +26,11 @@ SSH_PUBLIC_KEY_DIR="${SSH_PUBLIC_KEY_DIR:-${CONFIGS_DIR}/ssh}"
 SSH_PRIVATE_KEY_DIR="${SSH_PRIVATE_KEY_DIR:-${HOME}/.ssh}"
 ROUTEROS_VDI_PATH="${ROUTEROS_VDI_PATH:-${ARTIFACTS_DIR}/${ROUTEROS_VDI_FILENAME}}"
 
+# Configuració versionada de la delegació
+if [[ -f "${CONFIGS_DIR}/vcorp.conf" ]]; then
+    source "${CONFIGS_DIR}/vcorp.conf"
+fi
+
 VM_NAME="routeros_template"
 BOX_NAME="${ROUTEROS_BOX_NAME:-routeros-base}"
 BOX_FILE="${ROUTEROS_BOX_FILE:-${ARTIFACTS_DIR}/${BOX_NAME}.box}"
@@ -84,3 +89,6 @@ wait_ssh() {
     log_error "Timeout: SSH no disponible a ${ip}:${port} després de ${max_wait}s."
     return 1
 }
+
+# Àlies: alguns scripts fan servir log_error
+log_error() { log_err "$@"; }

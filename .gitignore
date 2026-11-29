@@ -208,3 +208,6 @@ __pycache__/
 venv/
 .venv/
 
+
+# Secrets locals de VirtualCorp
+configs/secrets.env
