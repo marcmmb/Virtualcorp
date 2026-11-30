@@ -11,7 +11,7 @@ export VBOX_ROOT_GROUP VM_ROUTERS_GROUP VM_TEMPLATES_GROUP VBOXMANAGE_BIN
 BASH_DIR := $(PROJECT_ROOT)/infrastructure/bash
 BOOTSTRAP_DIR := $(PROJECT_ROOT)/automation/scripts/bootstrap
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates deploy_equipment delete_equipment
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates deploy_equipment delete_equipment deploy_pve01
 
 help:
 	@printf '%s\n' \
@@ -57,3 +57,7 @@ deploy_equipment: create_templates
 # Esborra els equips desplegats (no els templates)
 delete_equipment:
 	"$(BASH_DIR)/deploy_equipment.sh" --delete
+
+# Instal·lació desatesa de Proxmox VE a pve01
+deploy_pve01:
+	"$(BASH_DIR)/deploy_pve01.sh"
