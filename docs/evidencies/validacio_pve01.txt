@@ -1,0 +1,42 @@
+== Data
+Mon Nov 30 07:17:24 PM CET 2026
+== Sistema
+pve01.virtualcorp.lan
+pve-manager/9.2.2/b9984c6d90a4bd80 (running kernel: 7.0.2-6-pve)
+== Xarxa
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             
+vmbr0            UP             10.15.0.133/26 fe80::a00:27ff:fe0f:133/64 
+default via 10.15.0.129 dev vmbr0 proto kernel onlink 
+10.15.0.128/26 dev vmbr0 proto kernel scope link src 10.15.0.133 
+== Claus SSH root
+256 SHA256:l4PBUaqvAae9BinLB1rAZ4xd+dEG+9AQNton9AzfICg vcorp_auditor@virtualcorp (ED25519)
+256 SHA256:NfZAw4DJnF3xzgG6CIWSCpePUPz1rzbwJj+UamZ75cE vcorp_sysadmin@virtualcorp (ED25519)
+4096 SHA256:iE9G90V5TiZyNsHtChJ34EArevu0QbL8wAOT0WJ6Mto root@pve01 (RSA)
+== Emmagatzematge
+Name             Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local             dir     active        26557412         4198972        20984028   15.81%
+local-lvm     lvmthin     active        20803584               0        20803584    0.00%
+== Ping routers
+10.15.0.129 OK
+10.15.0.226 OK
+10.15.0.230 OK
+10.15.0.234 OK
+== Ping Internet
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=254 time=199 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=254 time=26.1 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=254 time=94.1 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 13470ms
+rtt min/avg/max/mdev = 26.127/106.339/198.784/71.015 ms
+== Virtualitzacio anidada
+Flags vmx/svm: 4
+kvm_amd               245760  0
+ccp                   180224  1 kvm_amd
+kvm                  1441792  1 kvm_amd
+irqbypass              16384  1 kvm
+crw-rw---- 1 root kvm 10, 232 Nov 30 19:04 /dev/kvm
+== Prova VM KVM
+KVM OK: la VM de prova arrenca amb acceleracio
