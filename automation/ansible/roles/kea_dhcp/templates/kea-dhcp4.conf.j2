@@ -1,0 +1,50 @@
+// {{ ansible_managed }}
+// VirtualCorp - Kea DHCPv4. Reserves generades des de configs/address-plan.tsv
+{% set plan = lookup('ansible.builtin.file', kea_address_plan_file).splitlines()
+              | reject('match', '^\s*(#|$)') | map('split', '\t') | list %}
+{
+  "Dhcp4": {
+    "interfaces-config": {
+      "interfaces": [ "{{ kea_interface }}" ],
+      "dhcp-socket-type": "raw"
+    },
+    "lease-database": {
+      "type": "memfile",
+      "persist": true,
+      "name": "/var/lib/kea/kea-leases4.csv",
+      "lfc-interval": 3600
+    },
+    "authoritative": true,
+    "valid-lifetime": {{ kea_valid_lifetime }},
+    "renew-timer": {{ (kea_valid_lifetime / 4) | int }},
+    "rebind-timer": {{ (kea_valid_lifetime * 7 / 8) | int }},
+    "option-data": [
+      { "name": "domain-name-servers", "data": "{{ kea_dns_servers | join(', ') }}" },
+      { "name": "domain-name", "data": "{{ kea_domain }}" },
+      { "name": "domain-search", "data": "{{ kea_domain }}" }
+    ],
+    "subnet4": [
+{% for s in kea_subnets %}
+      {
+        "id": {{ s.id }},
+        "subnet": "{{ s.subnet }}",
+        "user-context": { "network": "{{ s.name }}" },
+        "pools": [ { "pool": "{{ s.pool }}" } ],
+        "option-data": [ { "name": "routers", "data": "{{ s.gateway }}" } ],
+        "reservations": [
+{% for r in plan if r[1] == s.name and r[4] == 'reserved' %}
+          { "hw-address": "{{ r[2] | lower }}", "ip-address": "{{ r[3] }}", "hostname": "{{ r[0] }}" }{{ "," if not loop.last else "" }}
+{% endfor %}
+        ]
+      }{{ "," if not loop.last else "" }}
+{% endfor %}
+    ],
+    "loggers": [
+      {
+        "name": "kea-dhcp4",
+        "output-options": [ { "output": "stdout" } ],
+        "severity": "INFO"
+      }
+    ]
+  }
+}

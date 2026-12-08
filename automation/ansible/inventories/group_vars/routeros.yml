@@ -1,0 +1,9 @@
+---
+# Connexió als routers MikroTik (RouterOS) per SSH
+ansible_connection: ansible.netcommon.network_cli
+ansible_network_os: community.routeros.routeros
+ansible_user: sysadmin+cet1024w
+ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+
+# Servidor DHCP central al qual reenvien els relays (una sola font: l'inventari)
+dhcp_relay_server: "{{ hostvars['dhcp01']['ansible_host'] }}"

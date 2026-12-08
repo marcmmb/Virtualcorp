@@ -1,0 +1,31 @@
+# VirtualCorp - Delegació 15 - Pla d'adreçament (font única de les reserves DHCP)
+# hostname	network	mac	ip	assignment	description
+# assignment: static = IP configurada a l'equip (no DHCP) · reserved = reserva DHCP per MAC · dhcp = pool dinàmic
+pve01	privada	08:00:27:0f:01:33	10.15.0.133	static	Hipervisor Proxmox VE
+dhcp01	privada	-	10.15.0.136	static	Contenidor LXC Kea DHCP (Terraform, VMID 201)
+dns01	privada	-	10.15.0.137	static	Futur servidor DNS BIND9 (activitat següent)
+dbsrv	privada	08:00:27:0f:01:34	10.15.0.134	reserved	Servidor de bases de dades
+infosrv	privada	08:00:27:0f:01:35	10.15.0.135	reserved	Servidor documental i fitxers
+websrv	dmz	08:00:27:0f:01:97	10.15.0.197	reserved	Servidor web públic (DMZ)
+p1web	pl1	08:00:27:0f:10:11	10.15.1.11	reserved	Projecte 1 - servidor web
+p1db	pl1	08:00:27:0f:10:12	10.15.1.12	reserved	Projecte 1 - servidor de dades
+p2web	pl1	08:00:27:0f:10:13	10.15.1.13	reserved	Projecte 2 - servidor web
+p2db	pl1	08:00:27:0f:10:14	10.15.1.14	reserved	Projecte 2 - servidor de dades
+p3web	pl2	08:00:27:0f:20:11	10.15.2.11	reserved	Projecte 3 - servidor web
+p3db	pl2	08:00:27:0f:20:12	10.15.2.12	reserved	Projecte 3 - servidor de dades
+printer0	pl0	08:00:27:0f:00:65	10.15.0.65	reserved	Servidor d'impressió planta baixa
+printer1	pl1	08:00:27:0f:10:65	10.15.1.65	reserved	Servidor d'impressió planta 1
+printer2	pl2	08:00:27:0f:20:65	10.15.2.65	reserved	Servidor d'impressió planta 2
+printer3	pl3	08:00:27:0f:30:65	10.15.3.65	reserved	Servidor d'impressió planta 3
+expo1	pl0	08:00:27:0f:00:33	10.15.0.33	reserved	Expositor 1
+expo2	pl0	08:00:27:0f:00:34	10.15.0.34	reserved	Expositor 2
+expo3	pl0	08:00:27:0f:00:35	10.15.0.35	reserved	Expositor 3
+expo4	pl0	08:00:27:0f:00:36	10.15.0.36	reserved	Expositor 4
+conserge1	pl0	08:00:27:0f:00:40	-	dhcp	Consergeria 1
+conserge2	pl0	08:00:27:0f:00:41	-	dhcp	Consergeria 2
+dev1	pl1	08:00:27:0f:11:01	-	dhcp	Desenvolupador planta 1
+dev2	pl2	08:00:27:0f:21:01	-	dhcp	Desenvolupador planta 2
+corp1	pl3	08:00:27:0f:31:01	-	dhcp	Departaments corporatius
+dir1	pl3_direccio	08:00:27:0f:32:01	-	dhcp	Direcció 1
+dir2	pl3_direccio	08:00:27:0f:32:02	-	dhcp	Direcció 2
+dir3	pl3_direccio	08:00:27:0f:32:03	-	dhcp	Direcció 3

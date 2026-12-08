@@ -1,10 +1,11 @@
 ---
 # VirtualCorp - Delegació 15 - Inventari Ansible del laboratori
-# - vbox: node de control (VBoxManage s'executa en local)
-# - equipment: tots els equips amb la seva MAC fixa (configs/equipment.csv)
-#     ip_assignment: static   -> IP configurada a la mateixa màquina (pve01)
-#                    reserved -> IP fixa per reserva DHCP (MAC -> IP)
-#                    dhcp     -> IP dinàmica del rang DHCP de la xarxa
+# - vbox:         node de control (VBoxManage en local)
+# - routeros:     els 4 MikroTik (variables de connexió a group_vars/routeros.yml)
+# - dhcp_servers: contenidor dhcp01 (Kea), creat amb Terraform
+# - equipment:    tots els equips amb la seva MAC fixa
+#     ip_assignment: static | reserved (reserva DHCP per MAC) | dhcp (pool)
+# La font de les reserves de Kea és configs/address-plan.tsv.
 # No conté cap secret: només rutes, adreces i MAC.
 
 all:
@@ -20,6 +21,28 @@ all:
             - mikrotik1
             - mikrotik2
             - mikrotik3
+
+    routeros:
+      hosts:
+        mikrotik0:
+          ansible_host: 127.0.0.1      # reenviament SSH de VirtualBox (NIC1 NAT)
+          ansible_port: 2200
+        mikrotik1:
+          ansible_host: 10.15.0.1      # per la VPN WireGuard (pl0)
+          ansible_port: 22
+        mikrotik2:
+          ansible_host: 10.15.1.1      # per la VPN WireGuard (pl1)
+          ansible_port: 22
+        mikrotik3:
+          ansible_host: 10.15.3.1      # per la VPN WireGuard (pl3)
+          ansible_port: 22
+
+    dhcp_servers:
+      hosts:
+        dhcp01:
+          ansible_host: 10.15.0.136    # contenidor LXC (Terraform), accessible per la VPN
+          ansible_user: root
+          ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
 
     equipment:
       children:
@@ -212,13 +235,3 @@ all:
               mac_address: "08:00:27:0F:32:03"
               ip_assignment: dhcp
               role_description: "Direcció 3"
-
-    routers:
-      hosts:
-        mikrotik0:
-          ansible_connection: ansible.netcommon.network_cli
-          ansible_network_os: community.routeros.routeros
-          ansible_host: 127.0.0.1
-          ansible_port: 2200
-          ansible_user: sysadmin+cet1024w
-          ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"

@@ -1,0 +1,62 @@
+---
+- name: Esperar que el contenidor sigui accessible per SSH
+  ansible.builtin.wait_for_connection:
+    timeout: 180
+
+- name: Assegurar Python 3 (necessari per als mòduls d'Ansible)
+  ansible.builtin.raw: >-
+    test -e /usr/bin/python3 && echo PRESENT ||
+    (apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 >/dev/null && echo INSTALLED)
+  register: kea_python
+  changed_when: "'INSTALLED' in kea_python.stdout"
+
+- name: Comprovar que el pla d'adreçament existeix
+  ansible.builtin.stat:
+    path: "{{ kea_address_plan_file }}"
+  delegate_to: localhost
+  register: kea_plan_stat
+
+- name: Aturar si falta el pla d'adreçament
+  ansible.builtin.assert:
+    that:
+      - kea_plan_stat.stat.exists
+      - kea_subnets | length > 0
+    fail_msg: "Falta {{ kea_address_plan_file }} o no hi ha àmbits definits"
+
+- name: Instal·lar Kea DHCPv4 des dels paquets de Debian
+  ansible.builtin.apt:
+    name: "{{ kea_package }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Generar la configuració de Kea (validada abans d'instal·lar-la)
+  ansible.builtin.template:
+    src: kea-dhcp4.conf.j2
+    dest: "{{ kea_config_file }}"
+    owner: root
+    group: _kea
+    mode: "0640"
+    validate: "kea-dhcp4 -t %s"
+  notify: Reiniciar Kea DHCPv4
+
+- name: Habilitar i iniciar Kea DHCPv4
+  ansible.builtin.systemd_service:
+    name: "{{ kea_service }}"
+    enabled: true
+    state: started
+
+- name: Aplicar el reinici pendent abans de comprovar
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprovar que Kea està actiu
+  ansible.builtin.command: systemctl is-active {{ kea_service }}
+  register: kea_active
+  changed_when: false
+  failed_when: kea_active.stdout != "active"
+
+- name: Comprovar que Kea escolta al port 67/udp
+  ansible.builtin.command: ss -ulnp sport = :67
+  register: kea_listen
+  changed_when: false
+  failed_when: "'kea-dhcp4' not in kea_listen.stdout"

@@ -1,0 +1,10 @@
+---
+kea_package: kea-dhcp4-server
+kea_service: kea-dhcp4-server
+kea_config_file: /etc/kea/kea-dhcp4.conf
+kea_interface: eth0
+kea_domain: example.lan
+kea_dns_servers: []
+kea_valid_lifetime: 3600
+kea_subnets: []
+kea_address_plan_file: ""

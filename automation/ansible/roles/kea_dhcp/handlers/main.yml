@@ -1,0 +1,5 @@
+---
+- name: Reiniciar Kea DHCPv4
+  ansible.builtin.systemd_service:
+    name: "{{ kea_service }}"
+    state: restarted

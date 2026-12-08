@@ -1,0 +1,14 @@
+---
+# Serveis de xarxa de VirtualCorp: DHCP centralitzat (Kea) + relays RouterOS.
+# (El DNS s'hi afegirà a l'activitat següent.)
+- name: Instal·lar i configurar Kea DHCPv4 a dhcp01
+  hosts: dhcp_servers
+  gather_facts: false
+  roles:
+    - kea_dhcp
+
+- name: Configurar els relays DHCP dels routers MikroTik
+  hosts: routeros
+  gather_facts: false
+  roles:
+    - dhcp_relay

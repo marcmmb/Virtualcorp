@@ -1,0 +1,64 @@
+---
+# Relays DHCP de RouterOS: llegeix l'estat abans d'escriure.
+#   ABSENT            -> /ip dhcp-relay add
+#   valors diferents  -> /ip dhcp-relay set (i disabled=no)
+#   correcte i actiu  -> no es toca
+- name: Comprovar que s'ha definit el servidor DHCP
+  ansible.builtin.assert:
+    that:
+      - dhcp_relay_server | length > 0
+    fail_msg: "Cal definir dhcp_relay_server"
+
+- name: Llegir l'estat actual de cada relay
+  community.routeros.command:
+    commands:
+      - >-
+        :local i [/ip dhcp-relay find where name="{{ relay.name }}"];
+        :if ([:len $i] = 0) do={:put "ABSENT"} else={:local id [:pick $i 0];
+        :put ([/ip dhcp-relay get $id interface] . "|" . [:tostr [/ip dhcp-relay get $id dhcp-server]] . "|" .
+        [:tostr [/ip dhcp-relay get $id local-address]] . "|" . [:tostr [/ip dhcp-relay get $id disabled]])}
+  loop: "{{ dhcp_relays }}"
+  loop_control:
+    loop_var: relay
+    label: "{{ relay.name }}"
+  register: dhcp_relay_state
+  changed_when: false
+
+- name: Crear els relays que no existeixen
+  community.routeros.command:
+    commands:
+      - >-
+        /ip dhcp-relay add name={{ item.relay.name }} interface={{ item.relay.interface }}
+        dhcp-server={{ dhcp_relay_server }} local-address={{ item.relay.local_address }} disabled=no
+  loop: "{{ dhcp_relay_state.results }}"
+  loop_control:
+    label: "{{ item.relay.name }}"
+  when: item.stdout[0] | trim == 'ABSENT'
+  changed_when: true
+
+- name: Actualitzar i activar els relays amb valors diferents
+  community.routeros.command:
+    commands:
+      - >-
+        /ip dhcp-relay set [find where name="{{ item.relay.name }}"] interface={{ item.relay.interface }}
+        dhcp-server={{ dhcp_relay_server }} local-address={{ item.relay.local_address }} disabled=no
+  loop: "{{ dhcp_relay_state.results }}"
+  loop_control:
+    label: "{{ item.relay.name }}"
+  vars:
+    relay_expected: "{{ item.relay.interface }}|{{ dhcp_relay_server }}|{{ item.relay.local_address }}|false"
+  when:
+    - item.stdout[0] | trim != 'ABSENT'
+    - item.stdout[0] | trim != relay_expected
+  changed_when: true
+
+- name: Mostrar els relays configurats
+  community.routeros.command:
+    commands:
+      - /ip dhcp-relay print detail
+  register: dhcp_relay_print
+  changed_when: false
+
+- name: Resultat
+  ansible.builtin.debug:
+    var: dhcp_relay_print.stdout_lines[0]
