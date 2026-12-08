@@ -1,9 +1,9 @@
 # VirtualCorp - Delegació 15 - Pla d'adreçament (font única de les reserves DHCP)
 # hostname	network	mac	ip	assignment	description
-# assignment: static = IP configurada a l'equip (no DHCP) · reserved = reserva DHCP per MAC · dhcp = pool dinàmic
+# assignment: static = IP a l equip · reserved = reserva Kea (MAC d aquest fitxer) · terraform = servei LXC (reserva generada des de l inventari de Terraform) · dhcp = pool
 pve01	privada	08:00:27:0f:01:33	10.15.0.133	static	Hipervisor Proxmox VE
-dhcp01	privada	-	10.15.0.136	static	Contenidor LXC Kea DHCP (Terraform, VMID 201)
-dns01	privada	-	10.15.0.137	static	Futur servidor DNS BIND9 (activitat següent)
+dhcp01	privada	(terraform)	10.15.0.136	terraform	Contenidor LXC Kea DHCP (Terraform, VMID 201, IP estàtica)
+dns01	privada	02:00:00:00:00:89	10.15.0.137	terraform	Contenidor LXC BIND9 (Terraform, VMID 202, DHCP amb reserva)
 dbsrv	privada	08:00:27:0f:01:34	10.15.0.134	reserved	Servidor de bases de dades
 infosrv	privada	08:00:27:0f:01:35	10.15.0.135	reserved	Servidor documental i fitxers
 websrv	dmz	08:00:27:0f:01:97	10.15.0.197	reserved	Servidor web públic (DMZ)

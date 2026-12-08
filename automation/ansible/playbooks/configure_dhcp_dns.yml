@@ -1,11 +1,42 @@
 ---
-# Serveis de xarxa de VirtualCorp: DHCP centralitzat (Kea) + relays RouterOS.
-# (El DNS s'hi afegirà a l'activitat següent.)
-- name: Instal·lar i configurar Kea DHCPv4 a dhcp01
-  hosts: dhcp_servers
+# Serveis de xarxa de VirtualCorp: DHCP (Kea) + DNS (BIND9) + relays RouterOS
+- name: Instal·lar i configurar Kea DHCPv4 (amb les reserves dels serveis Terraform)
+  hosts: kea_dhcp
   gather_facts: false
   roles:
     - kea_dhcp
+
+- name: dns01 - obtenir l'adreça reservada abans de configurar BIND9
+  hosts: bind_dns
+  gather_facts: false
+  tasks:
+    - name: Comprovar si dns01 ja respon a l'adreça reservada
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        timeout: 15
+      delegate_to: localhost
+      register: dns01_lease
+      ignore_errors: true
+
+    - name: Reiniciar el contenidor perquè demani la reserva a Kea
+      ansible.builtin.command: pct reboot {{ vcorp_vmid }}
+      delegate_to: pve01
+      when: dns01_lease is failed
+      changed_when: true
+
+    - name: Esperar dns01 a {{ ansible_host }}
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        timeout: 180
+      delegate_to: localhost
+
+- name: Instal·lar i configurar BIND9 a dns01
+  hosts: bind_dns
+  gather_facts: false
+  roles:
+    - bind_dns
 
 - name: Configurar els relays DHCP dels routers MikroTik
   hosts: routeros

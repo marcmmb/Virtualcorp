@@ -2,7 +2,7 @@
 # VirtualCorp - Delegació 15 - Inventari Ansible del laboratori
 # - vbox:         node de control (VBoxManage en local)
 # - routeros:     els 4 MikroTik (variables de connexió a group_vars/routeros.yml)
-# - dhcp_servers: contenidor dhcp01 (Kea), creat amb Terraform
+# - proxmox_lxc.yml (generat per Terraform): dhcp01, dns01 i grups kea_dhcp / bind_dns
 # - equipment:    tots els equips amb la seva MAC fixa
 #     ip_assignment: static | reserved (reserva DHCP per MAC) | dhcp (pool)
 # La font de les reserves de Kea és configs/address-plan.tsv.
@@ -37,12 +37,6 @@ all:
           ansible_host: 10.15.3.1      # per la VPN WireGuard (pl3)
           ansible_port: 22
 
-    dhcp_servers:
-      hosts:
-        dhcp01:
-          ansible_host: 10.15.0.136    # contenidor LXC (Terraform), accessible per la VPN
-          ansible_user: root
-          ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
 
     equipment:
       children:

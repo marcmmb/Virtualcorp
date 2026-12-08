@@ -1,0 +1,25 @@
+; Zona {{ zone.name }} - VirtualCorp delegació 15
+; Generada per Ansible (rol bind_dns). Adreces des de configs/address-plan.tsv i Terraform.
+$TTL {{ bind_ttl }}
+@   IN  SOA {{ zone.ns }}. hostmaster.{{ zone.name }}. (
+        {{ bind_serial }} ; serial
+        {{ bind_soa.refresh }} ; refresh
+        {{ bind_soa.retry }} ; retry
+        {{ bind_soa.expire }} ; expire
+        {{ bind_soa.negative_ttl }} ; negative TTL
+    )
+@   IN  NS  {{ zone.ns }}.
+{% if zone.ns_glue | default(false) %}
+ns1 IN  A   {{ bind_ns_ip }}
+{% endif %}
+{% for r in zone.records %}
+{% if r.cname is defined %}
+{{ '%-12s' | format(r.name) }} IN  CNAME {{ r.cname }}
+{% else %}
+{{ '%-12s' | format(r.name) }} IN  A   {{ r.ip if r.ip is defined else bind_host_ips[r.host] }}
+{% endif %}
+{% endfor %}
+{% for d in zone.delegations | default([]) %}
+; Delegació de la subzona {{ d }}.{{ zone.name }}
+{{ '%-12s' | format(d) }} IN  NS  {{ zone.ns }}.
+{% endfor %}

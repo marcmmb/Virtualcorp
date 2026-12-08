@@ -1,0 +1,11 @@
+// {{ ansible_managed }}
+// VirtualCorp - Zones autoritatives de la delegació
+{% for z in bind_zones %}
+
+zone "{{ z.name }}" {
+    type primary;
+    file "{{ bind_zone_dir }}/db.{{ z.name }}";
+    allow-transfer { none; };
+    allow-update { none; };
+};
+{% endfor %}

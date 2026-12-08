@@ -211,3 +211,6 @@ venv/
 
 # Secrets locals de VirtualCorp
 configs/secrets.env
+
+# Inventari Ansible generat per Terraform (artefacte local)
+automation/ansible/inventories/proxmox_lxc.yml

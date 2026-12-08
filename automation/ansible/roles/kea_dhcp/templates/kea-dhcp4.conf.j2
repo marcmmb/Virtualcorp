@@ -1,7 +1,6 @@
 // {{ ansible_managed }}
-// VirtualCorp - Kea DHCPv4. Reserves generades des de configs/address-plan.tsv
-{% set plan = lookup('ansible.builtin.file', kea_address_plan_file).splitlines()
-              | reject('match', '^\s*(#|$)') | map('split', '\t') | list %}
+// VirtualCorp - Kea DHCPv4
+// Reserves: configs/address-plan.tsv (equips) + inventari de Terraform (serveis LXC)
 {
   "Dhcp4": {
     "interfaces-config": {
@@ -27,15 +26,26 @@
     ],
     "subnet4": [
 {% for s in kea_subnets %}
+{%   set res = [] %}
+{%   for r in kea_plan_rows if r.network == s.name and r.assignment == 'reserved' %}
+{%     set _ = res.append({'mac': r.mac | lower, 'ip': r.ip, 'host': r.host}) %}
+{%   endfor %}
+{%   for t in kea_tf_reservations | default([]) if t.network == s.name %}
+{%     set _ = res.append({'mac': t.mac, 'ip': t.ips[0], 'host': t.hostname}) %}
+{%   endfor %}
       {
         "id": {{ s.id }},
         "subnet": "{{ s.subnet }}",
         "user-context": { "network": "{{ s.name }}" },
         "pools": [ { "pool": "{{ s.pool }}" } ],
-        "option-data": [ { "name": "routers", "data": "{{ s.gateway }}" } ],
+        "option-data": [
+          { "name": "routers", "data": "{{ s.gateway }}" }{% if s.search is defined %},
+          { "name": "domain-search", "data": "{{ s.search }}, {{ kea_domain }}" }{% endif %}
+
+        ],
         "reservations": [
-{% for r in plan if r[1] == s.name and r[4] == 'reserved' %}
-          { "hw-address": "{{ r[2] | lower }}", "ip-address": "{{ r[3] }}", "hostname": "{{ r[0] }}" }{{ "," if not loop.last else "" }}
+{% for r in res %}
+          { "hw-address": "{{ r.mac }}", "ip-address": "{{ r.ip }}", "hostname": "{{ r.host }}" }{{ "," if not loop.last else "" }}
 {% endfor %}
         ]
       }{{ "," if not loop.last else "" }}

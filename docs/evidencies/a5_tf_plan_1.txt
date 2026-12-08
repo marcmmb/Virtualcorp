@@ -1,0 +1,154 @@
+[0m[1mproxmox_virtual_environment_container.dhcp01: Refreshing state... [id=201][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+
+Terraform will perform the following actions:
+
+[1m  # local_file.ansible_inventory[0m will be created
+[0m  [32m+[0m[0m resource "local_file" "ansible_inventory" {
+      [32m+[0m[0m content              = <<-EOT
+            "all":
+              "children":
+                "proxmox_lxc":
+                  "children":
+                    "bind_dns":
+                      "hosts":
+                        "dns01": {}
+                    "kea_dhcp":
+                      "hosts":
+                        "dhcp01": {}
+                    "terraform_services":
+                      "hosts":
+                        "dhcp01":
+                          "ansible_host": "10.15.0.136"
+                          "hostname": "dhcp01"
+                          "vcorp_ipv4_cidr": "10.15.0.136/26"
+                          "vcorp_mac_address": "bc:24:11:93:96:cf"
+                          "vcorp_network": "privada"
+                          "vcorp_vmid": 201
+                        "dns01":
+                          "hostname": "dns01"
+                          "vcorp_mac_address": "02:00:00:00:00:89"
+                          "vcorp_network": "privada"
+                          "vcorp_vmid": 202
+                  "vars":
+                    "proxmox_node": "pve01"
+        EOT
+      [32m+[0m[0m content_base64sha256 = (known after apply)
+      [32m+[0m[0m content_base64sha512 = (known after apply)
+      [32m+[0m[0m content_md5          = (known after apply)
+      [32m+[0m[0m content_sha1         = (known after apply)
+      [32m+[0m[0m content_sha256       = (known after apply)
+      [32m+[0m[0m content_sha512       = (known after apply)
+      [32m+[0m[0m directory_permission = "0777"
+      [32m+[0m[0m file_permission      = "0644"
+      [32m+[0m[0m filename             = "./../../../automation/ansible/inventories/proxmox_lxc.yml"
+      [32m+[0m[0m id                   = (known after apply)
+    }
+
+[1m  # proxmox_virtual_environment_container.dns01[0m will be created
+[0m  [32m+[0m[0m resource "proxmox_virtual_environment_container" "dns01" {
+      [32m+[0m[0m description    = <<-EOT
+            VirtualCorp delegació 15 - BIND9 DNS. Gestionat per Terraform. IP per reserva DHCP.
+        EOT
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m ipv4           = (known after apply)
+      [32m+[0m[0m ipv6           = (known after apply)
+      [32m+[0m[0m node_name      = "pve01"
+      [32m+[0m[0m protection     = false
+      [32m+[0m[0m start_on_boot  = true
+      [32m+[0m[0m started        = true
+      [32m+[0m[0m tags           = [
+          [32m+[0m[0m "vcorp",
+          [32m+[0m[0m "dns",
+          [32m+[0m[0m "terraform",
+        ]
+      [32m+[0m[0m template       = false
+      [32m+[0m[0m timeout_clone  = 1800
+      [32m+[0m[0m timeout_create = 1800
+      [32m+[0m[0m timeout_delete = 60
+      [32m+[0m[0m timeout_start  = 300
+      [32m+[0m[0m timeout_update = 1800
+      [32m+[0m[0m unprivileged   = true
+      [32m+[0m[0m vm_id          = 202
+
+      [32m+[0m[0m cpu {
+          [32m+[0m[0m architecture = "amd64"
+          [32m+[0m[0m cores        = 1
+          [32m+[0m[0m limit        = 0
+          [32m+[0m[0m units        = (known after apply)
+        }
+
+      [32m+[0m[0m disk {
+          [32m+[0m[0m acl               = false
+          [32m+[0m[0m datastore_id      = "local-lvm"
+          [32m+[0m[0m path_in_datastore = (known after apply)
+          [32m+[0m[0m quota             = false
+          [32m+[0m[0m replicate         = false
+          [32m+[0m[0m size              = 6
+        }
+
+      [32m+[0m[0m features {
+          [32m+[0m[0m fuse    = false
+          [32m+[0m[0m keyctl  = false
+          [32m+[0m[0m mknod   = false
+          [32m+[0m[0m nesting = true
+        }
+
+      [32m+[0m[0m initialization {
+          [32m+[0m[0m hostname = "dns01"
+
+          [32m+[0m[0m ip_config {
+              [32m+[0m[0m ipv4 {
+                  [32m+[0m[0m address = "dhcp"
+                }
+            }
+
+          [32m+[0m[0m user_account {
+              [32m+[0m[0m keys = [
+                  [32m+[0m[0m "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK313FBREF929KceJ7V98F8Hwywf+dgXuXtiCkuCMMSe vcorp_auditor@virtualcorp",
+                  [32m+[0m[0m "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXymry0aNmPZxKmpZqQuzF19su8Gcux/NcQWOu1Bwh5 vcorp_sysadmin@virtualcorp",
+                ]
+            }
+        }
+
+      [32m+[0m[0m memory {
+          [32m+[0m[0m dedicated = 512
+          [32m+[0m[0m swap      = 512
+        }
+
+      [32m+[0m[0m network_interface {
+          [32m+[0m[0m bridge       = "vmbr0"
+          [32m+[0m[0m enabled      = true
+          [32m+[0m[0m firewall     = false
+          [32m+[0m[0m host_managed = false
+          [32m+[0m[0m mac_address  = "02:00:00:00:00:89"
+          [32m+[0m[0m mtu          = 0
+          [32m+[0m[0m name         = "eth0"
+          [32m+[0m[0m rate_limit   = 0
+          [32m+[0m[0m vlan_id      = 0
+        }
+
+      [32m+[0m[0m operating_system {
+          [32m+[0m[0m template_file_id = "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
+          [32m+[0m[0m type             = "debian"
+        }
+    }
+
+[1mPlan:[0m [0m2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  [32m+[0m[0m dns01  = {
+      [32m+[0m[0m bridge      = "vmbr0"
+      [32m+[0m[0m hostname    = "dns01"
+      [32m+[0m[0m ipv4        = "dhcp (reserva Kea: vegeu terraform_service_ip_assignments)"
+      [32m+[0m[0m mac_address = "02:00:00:00:00:89"
+      [32m+[0m[0m vm_id       = 202
+    }
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

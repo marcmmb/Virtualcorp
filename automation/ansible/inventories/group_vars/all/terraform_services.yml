@@ -1,0 +1,6 @@
+---
+# IP desitjada dels serveis Terraform que fan servir DHCP (reserva a Kea).
+# NO es configura com a IP estàtica a Terraform.
+terraform_service_ip_assignments:
+  - hostname: dns01
+    ip_address: 10.15.0.137

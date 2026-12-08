@@ -1,0 +1,11 @@
+---
+# Accés als contenidors LXC gestionats per Terraform
+ansible_user: root
+ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+# Contenidors recreables: s'accepta la clau de host la primera vegada (TOFU)
+ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
+# IP d'administració: l'estàtica de Terraform o la de terraform_service_ip_assignments
+ansible_host: >-
+  {{ vcorp_ipv4_cidr.split('/')[0] if vcorp_ipv4_cidr is defined
+     else (terraform_service_ip_assignments | selectattr('hostname', 'equalto', inventory_hostname)
+           | map(attribute='ip_address') | first) }}

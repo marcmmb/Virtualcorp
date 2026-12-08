@@ -1,0 +1,74 @@
+---
+# VirtualCorp - Delegació 15 - Dades DNS (BIND9)
+# Els registres indiquen el HOST; l'adreça es resol des de configs/address-plan.tsv
+# o des de l'inventari de Terraform. Només les passarel·les dels routers porten "ip".
+
+bind_domain: marcmalavefp23
+bind_ns_ip: 10.15.0.137
+bind_trusted_networks:          # clients de confiança: totes les xarxes de la delegació + túnel VPN
+  - 10.15.0.0/16
+bind_forwarders:
+  - 8.8.8.8
+bind_ttl: 3600
+bind_soa:
+  refresh: 3600
+  retry: 900
+  expire: 604800
+  negative_ttl: 300
+bind_address_plan_file: "{{ playbook_dir }}/../../../configs/address-plan.tsv"
+
+bind_zones:
+  # Zona de la DMZ (servei públic)
+  - name: marcmalavefp23.com
+    ns: ns1.marcmalavefp23.com
+    ns_glue: true
+    records:
+      - { name: websrv, host: websrv }
+      - { name: www, cname: websrv }
+
+  # Zona interna: servidors i serveis de VirtualCorp
+  - name: marcmalavefp23.lan
+    ns: ns1.marcmalavefp23.lan
+    ns_glue: true
+    records:
+      - { name: dns01,   host: dns01 }
+      - { name: dhcp01,  host: dhcp01 }
+      - { name: pve01,   host: pve01 }
+      - { name: dbsrv,   host: dbsrv }
+      - { name: infosrv, host: infosrv }
+      - { name: websrv,  host: websrv }
+    delegations: [planta00, planta01, planta02, planta03]
+
+  # Subzones de planta
+  - name: planta00.marcmalavefp23.lan
+    ns: ns1.marcmalavefp23.lan
+    records:
+      - { name: printer, host: printer0 }
+      - { name: expo1,   host: expo1 }
+      - { name: expo2,   host: expo2 }
+      - { name: expo3,   host: expo3 }
+      - { name: expo4,   host: expo4 }
+      - { name: gw,      ip: 10.15.0.1 }
+  - name: planta01.marcmalavefp23.lan
+    ns: ns1.marcmalavefp23.lan
+    records:
+      - { name: printer, host: printer1 }
+      - { name: p1web,   host: p1web }
+      - { name: p1db,    host: p1db }
+      - { name: p2web,   host: p2web }
+      - { name: p2db,    host: p2db }
+      - { name: gw,      ip: 10.15.1.1 }
+  - name: planta02.marcmalavefp23.lan
+    ns: ns1.marcmalavefp23.lan
+    records:
+      - { name: printer, host: printer2 }
+      - { name: p3web,   host: p3web }
+      - { name: p3db,    host: p3db }
+      - { name: gw,      ip: 10.15.2.1 }
+  # Planta 3: corporatius (pl3) i direcció (pl3_direccio, IP dinàmiques -> sense registres d'equip)
+  - name: planta03.marcmalavefp23.lan
+    ns: ns1.marcmalavefp23.lan
+    records:
+      - { name: printer,     host: printer3 }
+      - { name: gw,          ip: 10.15.3.1 }
+      - { name: gw-direccio, ip: 10.15.3.129 }

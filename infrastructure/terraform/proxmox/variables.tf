@@ -91,3 +91,26 @@ variable "dhcp01" {
     disk_gb     = 6
   }
 }
+
+# Pla i recursos del contenidor dns01 (IPv4 per DHCP amb MAC fixa)
+variable "dns01" {
+  description = "Contenidor BIND9 DNS"
+  type = object({
+    vm_id       = number
+    hostname    = string
+    mac_address = string
+    cores       = number
+    memory_mb   = number
+    swap_mb     = number
+    disk_gb     = number
+  })
+  default = {
+    vm_id       = 202
+    hostname    = "dns01"
+    mac_address = "02:00:00:00:00:89" # local (bit 0x02), fixa; 0x89 = 137 -> 10.15.0.137
+    cores       = 1
+    memory_mb   = 512
+    swap_mb     = 512
+    disk_gb     = 6
+  }
+}

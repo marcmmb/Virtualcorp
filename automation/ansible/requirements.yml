@@ -2,3 +2,4 @@
 collections:
   - name: ansible.netcommon
   - name: community.routeros
+  - name: community.general     # filtre from_csv (pla d'adreçament TSV)

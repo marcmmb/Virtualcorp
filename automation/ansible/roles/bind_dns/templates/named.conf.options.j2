@@ -1,0 +1,41 @@
+// {{ ansible_managed }}
+// VirtualCorp - BIND9: autoritatiu per a les zones locals + resolvedor només per a la xarxa interna
+
+acl vcorp_trusted {
+    127.0.0.0/8;
+{% for n in bind_trusted_networks %}
+    {{ n }};
+{% endfor %}
+};
+
+options {
+    directory "/var/cache/bind";
+
+    listen-on port 53 { any; };
+    listen-on-v6 { none; };
+
+    // Qui pot consultar: només clients de confiança (UDP i TCP)
+    allow-query { vcorp_trusted; };
+    allow-query-cache { vcorp_trusted; };
+
+    // Recursió només per a VirtualCorp: no és un resolvedor obert
+    recursion yes;
+    allow-recursion { vcorp_trusted; };
+
+    // Dominis externs: reenviament al resolvedor configurat
+    forwarders {
+{% for f in bind_forwarders %}
+        {{ f }};
+{% endfor %}
+    };
+    forward only;
+    dnssec-validation auto;
+
+    // Sense transferències ni actualitzacions dinàmiques (no hi ha secundaris)
+    allow-transfer { none; };
+    allow-update { none; };
+
+    // No revelar la versió i respostes compactes
+    version "not disclosed";
+    minimal-responses yes;
+};

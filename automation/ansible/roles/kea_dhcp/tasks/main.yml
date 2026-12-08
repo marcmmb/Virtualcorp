@@ -10,18 +10,56 @@
   register: kea_python
   changed_when: "'INSTALLED' in kea_python.stdout"
 
-- name: Comprovar que el pla d'adreçament existeix
-  ansible.builtin.stat:
-    path: "{{ kea_address_plan_file }}"
-  delegate_to: localhost
-  register: kea_plan_stat
+# --- Reserves dels equips VirtualBox (pla d'adreçament) ---
+- name: Llegir el pla d'adreçament (TSV -> llista de diccionaris)
+  ansible.builtin.set_fact:
+    kea_plan_rows: >-
+      {{ lookup('ansible.builtin.file', kea_address_plan_file).splitlines()
+         | reject('match', '^\s*(#|$)') | join(kea_nl)
+         | community.general.from_csv(delimiter=kea_tab,
+             fieldnames=['host', 'network', 'mac', 'ip', 'assignment', 'description']) }}
+  vars:
+    kea_tab: "\t"     # cometes dobles: YAML el converteix en un tabulador real
+    kea_nl: "\n"
 
-- name: Aturar si falta el pla d'adreçament
+# --- Reserves dels serveis Terraform (inventari generat) ---
+- name: Resoldre MAC, xarxa i adreça de cada servei Terraform
+  ansible.builtin.set_fact:
+    kea_tf_reservations: "{{ kea_tf_reservations | default([]) + [kea_tf_entry] }}"
+  vars:
+    kea_tf_static: "{{ [hostvars[item].vcorp_ipv4_cidr.split('/')[0]] if hostvars[item].vcorp_ipv4_cidr is defined else [] }}"
+    kea_tf_assigned: >-
+      {{ terraform_service_ip_assignments | default([]) | selectattr('hostname', 'equalto', item)
+         | map(attribute='ip_address') | list }}
+    kea_tf_entry:
+      hostname: "{{ item }}"
+      mac: "{{ hostvars[item].vcorp_mac_address | default('') | lower }}"
+      network: "{{ hostvars[item].vcorp_network | default('') }}"
+      ips: "{{ (kea_tf_static + kea_tf_assigned) | unique }}"
+  loop: "{{ groups['terraform_services'] | default([]) }}"
+
+- name: Validar cada servei Terraform (MAC, xarxa i una única adreça)
   ansible.builtin.assert:
     that:
-      - kea_plan_stat.stat.exists
-      - kea_subnets | length > 0
-    fail_msg: "Falta {{ kea_address_plan_file }} o no hi ha àmbits definits"
+      - item.mac is match('^([0-9a-f]{2}:){5}[0-9a-f]{2}$')
+      - item.network in (kea_subnets | map(attribute='name') | list)
+      - item.ips | length == 1
+    fail_msg: "Servei {{ item.hostname }}: MAC={{ item.mac }} xarxa={{ item.network }} adreces={{ item.ips }}"
+    quiet: true
+  loop: "{{ kea_tf_reservations | default([]) }}"
+  loop_control:
+    label: "{{ item.hostname }}"
+
+- name: Comprovar que no hi ha MAC ni IP repetides entre totes les reserves
+  ansible.builtin.assert:
+    that:
+      - kea_all_macs | length == kea_all_macs | unique | length
+      - kea_all_ips | length == kea_all_ips | unique | length
+    fail_msg: "Hi ha reserves duplicades: MAC={{ kea_all_macs }} IP={{ kea_all_ips }}"
+  vars:
+    kea_plan_reserved: "{{ kea_plan_rows | selectattr('assignment', 'equalto', 'reserved') | list }}"
+    kea_all_macs: "{{ (kea_plan_reserved | map(attribute='mac') | map('lower') | list) + (kea_tf_reservations | default([]) | map(attribute='mac') | list) }}"
+    kea_all_ips: "{{ (kea_plan_reserved | map(attribute='ip') | list) + (kea_tf_reservations | default([]) | map(attribute='ips') | map('first') | list) }}"
 
 - name: Instal·lar Kea DHCPv4 des dels paquets de Debian
   ansible.builtin.apt:

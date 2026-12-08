@@ -1,0 +1,13 @@
+---
+bind_packages: [bind9, bind9-utils, bind9-dnsutils]
+bind_service: named
+bind_user_group: bind
+bind_zone_dir: /etc/bind/zones
+bind_domain: example
+bind_ns_ip: ""
+bind_trusted_networks: []
+bind_forwarders: [8.8.8.8]
+bind_ttl: 3600
+bind_soa: { refresh: 3600, retry: 900, expire: 604800, negative_ttl: 300 }
+bind_zones: []
+bind_address_plan_file: ""

@@ -1,0 +1,37 @@
+---
+# Una zona: el serial SOA es manté si les dades no canvien i augmenta si canvien.
+- name: "{{ zone.name }} - renderitzar el contingut sense serial"
+  ansible.builtin.set_fact:
+    bind_zone_candidate: >-
+      {{ lookup('ansible.builtin.template', 'db.zone.j2',
+                template_vars={'zone': zone, 'bind_serial': 'SERIAL'}) | trim }}
+
+- name: "{{ zone.name }} - llegir la zona instal·lada"
+  ansible.builtin.slurp:
+    src: "{{ bind_zone_dir }}/db.{{ zone.name }}"
+  register: bind_zone_current
+  failed_when: false
+
+- name: "{{ zone.name }} - decidir el serial"
+  ansible.builtin.set_fact:
+    bind_zone_serial: >-
+      {{ bind_cur_serial | int
+         if (bind_cur_body | trim) == bind_zone_candidate
+         else [bind_today_serial | int, bind_cur_serial | int + 1] | max }}
+  vars:
+    bind_cur_text: "{{ (bind_zone_current.content | b64decode) if bind_zone_current.content is defined else '' }}"
+    bind_cur_serial: "{{ (bind_cur_text | regex_search('(\\d+)\\s*;\\s*serial', '\\1') or ['0']) | first }}"
+    bind_cur_body: "{{ bind_cur_text | regex_replace('\\d+(\\s*;\\s*serial)', 'SERIAL\\1') }}"
+    bind_today_serial: "{{ now(fmt='%Y%m%d') }}01"
+
+- name: "{{ zone.name }} - instal·lar la zona validada amb named-checkzone"
+  ansible.builtin.template:
+    src: db.zone.j2
+    dest: "{{ bind_zone_dir }}/db.{{ zone.name }}"
+    owner: root
+    group: "{{ bind_user_group }}"
+    mode: "0644"
+    validate: "named-checkzone {{ zone.name }} %s"
+  vars:
+    bind_serial: "{{ bind_zone_serial }}"
+  notify: Recarregar les zones de BIND9

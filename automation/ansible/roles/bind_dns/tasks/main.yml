@@ -1,0 +1,116 @@
+---
+- name: Esperar que el contenidor sigui accessible per SSH
+  ansible.builtin.wait_for_connection:
+    timeout: 180
+
+# Bootstrap: el DHCP anuncia 10.15.0.137 (el mateix dns01). Abans que BIND9 funcioni,
+# no hi ha resolució de noms; només en aquest cas s'utilitza temporalment el reenviador.
+- name: Assegurar resolució de noms per instal·lar paquets (només si no n'hi ha)
+  ansible.builtin.raw: >-
+    getent hosts deb.debian.org >/dev/null 2>&1 && echo OK ||
+    (printf 'nameserver {{ bind_forwarders | first }}\n' > /etc/resolv.conf && echo BOOTSTRAP)
+  register: bind_resolv
+  changed_when: "'BOOTSTRAP' in bind_resolv.stdout"
+
+- name: Assegurar Python 3
+  ansible.builtin.raw: >-
+    test -e /usr/bin/python3 && echo PRESENT ||
+    (apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 >/dev/null && echo INSTALLED)
+  register: bind_python
+  changed_when: "'INSTALLED' in bind_python.stdout"
+
+- name: Instal·lar BIND9 i les eines de validació
+  ansible.builtin.apt:
+    name: "{{ bind_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+# --- Adreces: pla d'adreçament + serveis Terraform (una sola font) ---
+- name: Construir la taula host -> IP
+  ansible.builtin.set_fact:
+    bind_host_ips: "{{ bind_plan_ips | combine(bind_tf_ips) }}"
+  vars:
+    bind_tab: "\t"    # cometes dobles: YAML el converteix en un tabulador real
+    bind_nl: "\n"
+    bind_plan_rows: >-
+      {{ lookup('ansible.builtin.file', bind_address_plan_file).splitlines()
+         | reject('match', '^\s*(#|$)') | join(bind_nl)
+         | community.general.from_csv(delimiter=bind_tab,
+             fieldnames=['host', 'network', 'mac', 'ip', 'assignment', 'description'])
+         | rejectattr('ip', 'equalto', '-') | list }}
+    bind_plan_ips: "{{ dict(bind_plan_rows | map(attribute='host') | zip(bind_plan_rows | map(attribute='ip'))) }}"
+    bind_tf_ips: >-
+      {{ dict(terraform_service_ip_assignments | map(attribute='hostname')
+              | zip(terraform_service_ip_assignments | map(attribute='ip_address'))) }}
+
+- name: Validar que tots els registres tenen adreça
+  ansible.builtin.assert:
+    that:
+      - item.1.cname is defined or item.1.ip is defined or item.1.host in bind_host_ips
+    fail_msg: "{{ item.1.name }}.{{ item.0.name }}: host '{{ item.1.host | default('') }}' sense adreça al pla"
+    quiet: true
+  loop: "{{ bind_zones | subelements('records') }}"
+  loop_control:
+    label: "{{ item.1.name }}.{{ item.0.name }}"
+
+- name: Crear el directori de zones
+  ansible.builtin.file:
+    path: "{{ bind_zone_dir }}"
+    state: directory
+    owner: root
+    group: "{{ bind_user_group }}"
+    mode: "0755"
+
+- name: Generar les zones (serial només si canvien les dades)
+  ansible.builtin.include_tasks: zone.yml
+  loop: "{{ bind_zones }}"
+  loop_control:
+    loop_var: zone
+    label: "{{ zone.name }}"
+
+- name: Opcions globals (ACL, recursió, reenviador) validades amb named-checkconf
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: "{{ bind_user_group }}"
+    mode: "0644"
+    validate: "named-checkconf %s"
+  notify: Reiniciar BIND9
+
+- name: Declaració de les zones validada amb named-checkconf
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: "{{ bind_user_group }}"
+    mode: "0644"
+    validate: "named-checkconf %s"
+  notify: Reiniciar BIND9
+
+- name: Validació completa (configuració + zones) abans d'aplicar
+  ansible.builtin.command: named-checkconf -z /etc/bind/named.conf
+  register: bind_checkconf
+  changed_when: false
+
+- name: Habilitar i iniciar BIND9
+  ansible.builtin.systemd_service:
+    name: "{{ bind_service }}"
+    enabled: true
+    state: started
+
+- name: Aplicar els canvis pendents
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprovar que BIND9 està actiu
+  ansible.builtin.command: systemctl is-active {{ bind_service }}
+  register: bind_active
+  changed_when: false
+  failed_when: bind_active.stdout != "active"
+
+- name: Comprovar que escolta al port 53 (UDP i TCP)
+  ansible.builtin.command: ss -lnptu sport = :53
+  register: bind_listen
+  changed_when: false
+  failed_when: "'named' not in bind_listen.stdout or 'udp' not in bind_listen.stdout or 'tcp' not in bind_listen.stdout"
