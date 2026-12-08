@@ -1,0 +1,82 @@
+================ dbsrv (planta00)
+IP: 10.15.0.134
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.0.65      printer.planta00.marcmalavefp23.lan
+(nom curt no disponible en aquesta xarxa)
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+================ websrv (planta00)
+IP: 10.15.0.197
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.0.65      printer.planta00.marcmalavefp23.lan
+(nom curt no disponible en aquesta xarxa)
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+================ conserge1 (planta00)
+IP: 10.15.0.100
+search planta00.marcmalavefp23.lan marcmalavefp23.lan
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.0.65      printer.planta00.marcmalavefp23.lan
+10.15.0.65      printer.planta00.marcmalavefp23.lan
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+================ dev1 (planta01)
+IP: 10.15.1.100
+search planta01.marcmalavefp23.lan marcmalavefp23.lan
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.1.65      printer.planta01.marcmalavefp23.lan
+10.15.1.65      printer.planta01.marcmalavefp23.lan
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+================ p3web (planta02)
+IP: 10.15.2.11
+search planta02.marcmalavefp23.lan marcmalavefp23.lan
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.2.65      printer.planta02.marcmalavefp23.lan
+10.15.2.65      printer.planta02.marcmalavefp23.lan
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+================ corp1 (planta03)
+IP: 10.15.3.100
+search planta03.marcmalavefp23.lan marcmalavefp23.lan
+nameserver 10.15.0.137
+-- servidor intern
+10.15.0.134     dbsrv.marcmalavefp23.lan
+-- impressora planta
+10.15.3.65      printer.planta03.marcmalavefp23.lan
+10.15.3.65      printer.planta03.marcmalavefp23.lan
+-- DMZ
+10.15.0.197     websrv.marcmalavefp23.com
+-- extern
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com

@@ -1,0 +1,8 @@
+[0m[1mproxmox_virtual_environment_container.dns01: Refreshing state... [id=202][0m
+[0m[1mproxmox_virtual_environment_container.dhcp01: Refreshing state... [id=201][0m
+[0m[1mlocal_file.ansible_inventory: Refreshing state... [id=586299b2a0d449bb3f9448c90e51d7fd556f99fc][0m
+
+[0m[1m[32mNo changes.[0m[1m Your infrastructure matches the configuration.[0m
+
+[0mTerraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

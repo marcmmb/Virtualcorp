@@ -1,0 +1,67 @@
+== Configuració efectiva de BIND9 (ACL i recursió)
+acl "vcorp_trusted" {
+	127.0.0.0/8;
+	10.15.0.0/16;
+};
+--
+	allow-query-cache {
+		"vcorp_trusted";
+	};
+	allow-recursion {
+		"vcorp_trusted";
+	};
+	dnssec-validation auto;
+--
+	recursion yes;
+	allow-query {
+		"vcorp_trusted";
+	};
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	forward only;
+	forwarders {
+		8.8.8.8;
+	};
+};
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+--
+	allow-transfer  {
+		"none";
+	};
+	allow-update {
+== Únics reenviaments de ports cap a la xarxa (VirtualBox NAT de mikrotik0): cap al port 53
+Forwarding(0)="ssh,tcp,127.0.0.1,2200,,22"
+Forwarding(1)="wireguard,udp,127.0.0.1,51820,,51820"
+== Port 53 escoltant a dns01
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                        
+udp   UNCONN 0      0        10.15.0.137:53        0.0.0.0:*    users:(("named",pid=90,fd=19))
+udp   UNCONN 0      0          127.0.0.1:53        0.0.0.0:*    users:(("named",pid=90,fd=13))
+tcp   LISTEN 0      10       10.15.0.137:53        0.0.0.0:*    users:(("named",pid=90,fd=20))
+tcp   LISTEN 0      10         127.0.0.1:53        0.0.0.0:*    users:(("named",pid=90,fd=14))

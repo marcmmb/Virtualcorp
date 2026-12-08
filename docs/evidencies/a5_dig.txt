@@ -1,0 +1,54 @@
+=================== marcmalavefp23.com
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+marcmalavefp23.com.	3600	IN	SOA	ns1.marcmalavefp23.com. hostmaster.marcmalavefp23.com. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.com.
+=================== marcmalavefp23.lan
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+marcmalavefp23.lan.	3600	IN	SOA	ns1.marcmalavefp23.lan. hostmaster.marcmalavefp23.lan. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.lan.
+=================== planta00.marcmalavefp23.lan
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+planta00.marcmalavefp23.lan. 3600 IN	SOA	ns1.marcmalavefp23.lan. hostmaster.planta00.marcmalavefp23.lan. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.lan.
+=================== planta01.marcmalavefp23.lan
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+planta01.marcmalavefp23.lan. 3600 IN	SOA	ns1.marcmalavefp23.lan. hostmaster.planta01.marcmalavefp23.lan. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.lan.
+=================== planta02.marcmalavefp23.lan
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+planta02.marcmalavefp23.lan. 3600 IN	SOA	ns1.marcmalavefp23.lan. hostmaster.planta02.marcmalavefp23.lan. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.lan.
+=================== planta03.marcmalavefp23.lan
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+planta03.marcmalavefp23.lan. 3600 IN	SOA	ns1.marcmalavefp23.lan. hostmaster.planta03.marcmalavefp23.lan. 2026120801 3600 900 604800 300
+ns1.marcmalavefp23.lan.
+=================== Registres A
+websrv.marcmalavefp23.com                10.15.0.197 
+www.marcmalavefp23.com                   websrv.marcmalavefp23.com. 10.15.0.197 
+dns01.marcmalavefp23.lan                 10.15.0.137 
+dhcp01.marcmalavefp23.lan                10.15.0.136 
+pve01.marcmalavefp23.lan                 10.15.0.133 
+dbsrv.marcmalavefp23.lan                 10.15.0.134 
+infosrv.marcmalavefp23.lan               10.15.0.135 
+printer.planta00.marcmalavefp23.lan      10.15.0.65 
+printer.planta01.marcmalavefp23.lan      10.15.1.65 
+printer.planta02.marcmalavefp23.lan      10.15.2.65 
+printer.planta03.marcmalavefp23.lan      10.15.3.65 
+p1web.planta01.marcmalavefp23.lan        10.15.1.11 
+p3db.planta02.marcmalavefp23.lan         10.15.2.12 
+gw-direccio.planta03.marcmalavefp23.lan  10.15.3.129 
+=================== Domini extern (reenviador 8.8.8.8)
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+; EDNS: version: 0, flags:; udp: 1232
+example.com.		300	IN	A	172.66.147.243
+example.com.		300	IN	A	104.20.23.154
+=================== TCP
+10.15.0.134
+=================== Servidor que respon
+;; SERVER: 10.15.0.137#53(10.15.0.137) (UDP)

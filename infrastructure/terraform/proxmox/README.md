@@ -1,6 +1,7 @@
 # VirtualCorp – Delegació 15 – Terraform (Proxmox VE)
 
-Terraform declara els recursos de Proxmox. En aquesta fase: el contenidor **dhcp01** (Kea DHCP).
+Terraform declara els recursos de Proxmox: els contenidors **dhcp01** (Kea DHCP) i **dns01** (BIND9),
+i genera l'inventari Ansible dels serveis (`automation/ansible/inventories/proxmox_lxc.yml`).
 Ansible instal·la i configura els serveis dins dels contenidors.
 
 ## Versions
@@ -9,6 +10,7 @@ Ansible instal·la i configura els serveis dins dels contenidors.
 |---|---|
 | Terraform (node de control, Ubuntu) | 1.17.3 (repositori APT de HashiCorp) |
 | Proveïdor `bpg/proxmox` | 0.112.0 (`~> 0.112.0`, fixat a `.terraform.lock.hcl`) |
+| Proveïdor `hashicorp/local` | 2.9.1 (`~> 2.5`): escriu l'inventari Ansible |
 | Proxmox VE | 9.2 (pve01, 10.15.0.133) |
 | Plantilla LXC | `local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst` |
 
@@ -16,14 +18,15 @@ Ansible instal·la i configura els serveis dins dels contenidors.
 
 | Fitxer | A Git | Contingut |
 |---|---|---|
-| `main.tf` | Sí | Proveïdor, recurs `dhcp01` i sortida |
-| `variables.tf` | Sí | Endpoint, node, token ID, claus públiques, plantilla, bridge, pla de `dhcp01` |
+| `main.tf` | Sí | Proveïdors, recursos `dhcp01` i `dns01`, inventari Ansible (`local_file`) i sortides |
+| `variables.tf` | Sí | Endpoint, node, token ID, claus públiques, plantilla, bridge, pla de `dhcp01` i `dns01` |
 | `.terraform.lock.hcl` | Sí | Versió i sumes del proveïdor |
 | `terraform.local.tfvars.example` | Sí | Plantilla del fitxer de secrets |
 | `terraform.local.tfvars` | **No** (`*.tfvars`) | Secret del token (permisos 600) |
 | `.terraform/` | **No** | Proveïdors descarregats |
 | `terraform.tfstate*` | **No** | Estat local (pot contenir dades sensibles) |
 | `tfplan` | **No** | Pla desat temporal (s'esborra després de l'apply) |
+| `../../../automation/ansible/inventories/proxmox_lxc.yml` | **No** | Inventari generat (artefacte local, no s'edita a mà) |
 
 ## Requisits
 
@@ -63,6 +66,44 @@ umask 022
 | Arrencada | `start_on_boot = true`, `started = true` |
 | Accés | root amb les claus `vcorp_auditor` i `vcorp_sysadmin` (`configs/ssh/*.pub`) |
 
+## Recurs dns01
+
+| Paràmetre | Valor |
+|---|---|
+| VMID | 202 |
+| Tipus | LXC Debian 13 sense privilegis, `nesting = true` |
+| Recursos | 1 core, 512 MB RAM, 512 MB swap, disc 6 GB a `local-lvm` |
+| Xarxa | `eth0` a `vmbr0` (privada), **IPv4 per DHCP** (sense adreça ni gateway estàtics) |
+| MAC | `02:00:00:00:00:89`: bit *locally administered* (0x02) i fixa. Darrer octet 0x89 = 8·16 + 9 = **137** → 10.15.0.137. Comprovat que no coincideix amb cap MAC de VirtualBox ni de l'inventari |
+| Adreça | 10.15.0.137 per **reserva Kea** (no estàtica a Terraform): `terraform_service_ip_assignments` a Ansible |
+| Arrencada / accés | `start_on_boot = true`; claus `vcorp_auditor` i `vcorp_sysadmin` |
+
+En afegir dns01 el pla va ser `2 to add, 0 to change, 0 to destroy` (dns01 + inventari): dhcp01 no es modifica.
+
+## Inventari Ansible generat
+
+`local.ansible_inventory` es serialitza amb `yamlencode` i el recurs `local_file.ansible_inventory`
+l'escriu a `automation/ansible/inventories/proxmox_lxc.yml` (0644). Depèn dels dos contenidors i les MAC
+s'obtenen de `network_interface[0].mac_address`, de manera que el fitxer s'actualitza si canvia una MAC.
+
+```yaml
+all:
+  children:
+    proxmox_lxc:
+      vars: { proxmox_node: pve01 }
+      children:
+        terraform_services:
+          hosts:
+            dhcp01: { hostname, vcorp_vmid: 201, vcorp_mac_address: <de Terraform>, vcorp_network: privada,
+                      vcorp_ipv4_cidr: 10.15.0.136/26, ansible_host: 10.15.0.136 }
+            dns01:  { hostname, vcorp_vmid: 202, vcorp_mac_address: "02:00:00:00:00:89", vcorp_network: privada }
+        kea_dhcp: { hosts: { dhcp01: {} } }
+        bind_dns: { hosts: { dns01: {} } }
+```
+
+`vcorp_ipv4_cidr` i `ansible_host` només apareixen quan Terraform configura l'adreça estàtica (dhcp01).
+Ansible carrega aquest fitxer i `lab.yml` perquè `ansible.cfg` apunta al directori `inventories/`.
+
 ## Cicle de treball
 
 ```bash
@@ -80,13 +121,15 @@ terraform apply -var-file=terraform.local.tfvars       # només després d'enten
 ## Verificació
 
 ```bash
-ssh -i ~/.ssh/vcorp_sysadmin root@10.15.0.133 "pct list; pct config 201"
+ssh -i ~/.ssh/vcorp_sysadmin root@10.15.0.133 "pct list; pct config 201; pct config 202"
 ssh -i ~/.ssh/vcorp_sysadmin root@10.15.0.136 "hostname; ip -br a show eth0; ip route"
 terraform plan -var-file=terraform.local.tfvars     # -> No changes
+
+ansible-inventory --graph; ansible dns01 -m debug -a var=ansible_host   # -> 10.15.0.137
 ```
 
-Resultat: `201 running dhcp01`, `unprivileged: 1`, `features: nesting=1`, `onboot: 1`, i el segon `plan`
-retorna *No changes* (evidència a `docs/evidencies/a4_tf_plan_2.txt`).
+Resultat: `201 running dhcp01`, `202 running dns01`, `unprivileged: 1`, `features: nesting=1`, `onboot: 1`, i el segon `plan`
+retorna *No changes* (evidències `docs/evidencies/a4_tf_plan_2.txt`, `a5_tf_plan_1.txt`, `a5_tf_plan_2.txt`).
 
 ## Incidències
 

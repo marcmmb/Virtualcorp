@@ -1,0 +1,431 @@
+"/home/marc/VirtualCorp-student/infrastructure/bash/deploy_dns.sh"
+[0;34m[INFO][0m 1/5 Iniciant els routers
+
+PLAY [Iniciar els routers de VirtualCorp] **************************************
+
+TASK [Aplicar el rol d'inici a cada router] ************************************
+included: start_vm for localhost => (item=mikrotik0)
+included: start_vm for localhost => (item=mikrotik1)
+included: start_vm for localhost => (item=mikrotik2)
+included: start_vm for localhost => (item=mikrotik3)
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=12   changed=0    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+
+[0;34m[INFO][0m 2/5 Iniciant pve01 si està aturat
+[0;34m[INFO][0m 3/5 Esperant l'API de Proxmox a https://10.15.0.133:8006 (via VPN)
+[0;34m[INFO][0m 4/5 Terraform: contenidor dhcp01
+[0m[1mInitializing the backend...[0m
+
+[0m[1mInitializing provider plugins...[0m
+- Reusing version 2.9.1 of hashicorp/local from the dependency lock file
+- Reusing version 0.112.0 of bpg/proxmox from the dependency lock file
+- Using previously-installed hashicorp/local v2.9.1
+- Using previously-installed bpg/proxmox v0.112.0
+
+[0m[1m[32mTerraform has been successfully initialized![0m[32m[0m
+[0m[32m
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.[0m
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+[0m[1mproxmox_virtual_environment_container.dhcp01: Refreshing state... [id=201][0m
+[0m[1mproxmox_virtual_environment_container.dns01: Refreshing state... [id=202][0m
+[0m[1mlocal_file.ansible_inventory: Refreshing state... [id=586299b2a0d449bb3f9448c90e51d7fd556f99fc][0m
+
+[0m[1m[32mNo changes.[0m[1m Your infrastructure matches the configuration.[0m
+
+[0mTerraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[0m[1m[32m
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.[0m
+[0m[1m[32m
+Outputs:
+
+[0mdhcp01 = {
+  "bridge" = "vmbr0"
+  "gateway" = "10.15.0.129"
+  "hostname" = "dhcp01"
+  "ipv4" = "10.15.0.136/26"
+  "template" = "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
+  "vm_id" = 201
+}
+dns01 = {
+  "bridge" = "vmbr0"
+  "hostname" = "dns01"
+  "ipv4" = "dhcp (reserva Kea: vegeu terraform_service_ip_assignments)"
+  "mac_address" = "02:00:00:00:00:89"
+  "vm_id" = 202
+}
+[0;34m[INFO][0m 5/5 Ansible: Kea DHCP a dhcp01 i relays a RouterOS
+Starting galaxy collection install process
+Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+
+playbook: playbooks/configure_dhcp_dns.yml
+
+PLAY [Instal·lar i configurar Kea DHCPv4 (amb les reserves dels serveis Terraform)] ***
+
+TASK [kea_dhcp : Esperar que el contenidor sigui accessible per SSH] ***********
+ok: [dhcp01]
+
+TASK [kea_dhcp : Assegurar Python 3 (necessari per als mòduls d'Ansible)] ******
+ok: [dhcp01]
+
+TASK [kea_dhcp : Llegir el pla d'adreçament (TSV -> llista de diccionaris)] ****
+ok: [dhcp01]
+
+TASK [kea_dhcp : Resoldre MAC, xarxa i adreça de cada servei Terraform] ********
+ok: [dhcp01] => (item=dhcp01)
+ok: [dhcp01] => (item=dns01)
+
+TASK [kea_dhcp : Validar cada servei Terraform (MAC, xarxa i una única adreça)] ***
+ok: [dhcp01] => (item=dhcp01)
+ok: [dhcp01] => (item=dns01)
+
+TASK [kea_dhcp : Comprovar que no hi ha MAC ni IP repetides entre totes les reserves] ***
+ok: [dhcp01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kea_dhcp : Instal·lar Kea DHCPv4 des dels paquets de Debian] *************
+ok: [dhcp01]
+
+TASK [kea_dhcp : Generar la configuració de Kea (validada abans d'instal·lar-la)] ***
+ok: [dhcp01]
+
+TASK [kea_dhcp : Habilitar i iniciar Kea DHCPv4] *******************************
+ok: [dhcp01]
+
+TASK [kea_dhcp : Aplicar el reinici pendent abans de comprovar] ****************
+
+TASK [kea_dhcp : Comprovar que Kea està actiu] *********************************
+ok: [dhcp01]
+
+TASK [kea_dhcp : Comprovar que Kea escolta al port 67/udp] *********************
+ok: [dhcp01]
+
+PLAY [dns01 - obtenir l'adreça reservada abans de configurar BIND9] ************
+
+TASK [Comprovar si dns01 ja respon a l'adreça reservada] ***********************
+ok: [dns01 -> localhost]
+
+TASK [Reiniciar el contenidor perquè demani la reserva a Kea] ******************
+skipping: [dns01]
+
+TASK [Esperar dns01 a 10.15.0.137] *********************************************
+ok: [dns01 -> localhost]
+
+PLAY [Instal·lar i configurar BIND9 a dns01] ***********************************
+
+TASK [bind_dns : Esperar que el contenidor sigui accessible per SSH] ***********
+ok: [dns01]
+
+TASK [bind_dns : Assegurar resolució de noms per instal·lar paquets (només si no n'hi ha)] ***
+ok: [dns01]
+
+TASK [bind_dns : Assegurar Python 3] *******************************************
+ok: [dns01]
+
+TASK [bind_dns : Instal·lar BIND9 i les eines de validació] ********************
+ok: [dns01]
+
+TASK [bind_dns : Construir la taula host -> IP] ********************************
+ok: [dns01]
+
+TASK [bind_dns : Validar que tots els registres tenen adreça] ******************
+ok: [dns01] => (item=websrv.marcmalavefp23.com)
+ok: [dns01] => (item=www.marcmalavefp23.com)
+ok: [dns01] => (item=dns01.marcmalavefp23.lan)
+ok: [dns01] => (item=dhcp01.marcmalavefp23.lan)
+ok: [dns01] => (item=pve01.marcmalavefp23.lan)
+ok: [dns01] => (item=dbsrv.marcmalavefp23.lan)
+ok: [dns01] => (item=infosrv.marcmalavefp23.lan)
+ok: [dns01] => (item=websrv.marcmalavefp23.lan)
+ok: [dns01] => (item=printer.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=expo1.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=expo2.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=expo3.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=expo4.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=gw.planta00.marcmalavefp23.lan)
+ok: [dns01] => (item=printer.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=p1web.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=p1db.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=p2web.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=p2db.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=gw.planta01.marcmalavefp23.lan)
+ok: [dns01] => (item=printer.planta02.marcmalavefp23.lan)
+ok: [dns01] => (item=p3web.planta02.marcmalavefp23.lan)
+ok: [dns01] => (item=p3db.planta02.marcmalavefp23.lan)
+ok: [dns01] => (item=gw.planta02.marcmalavefp23.lan)
+ok: [dns01] => (item=printer.planta03.marcmalavefp23.lan)
+ok: [dns01] => (item=gw.planta03.marcmalavefp23.lan)
+ok: [dns01] => (item=gw-direccio.planta03.marcmalavefp23.lan)
+
+TASK [bind_dns : Crear el directori de zones] **********************************
+ok: [dns01]
+
+TASK [bind_dns : Generar les zones (serial només si canvien les dades)] ********
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=marcmalavefp23.com)
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=marcmalavefp23.lan)
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=planta00.marcmalavefp23.lan)
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=planta01.marcmalavefp23.lan)
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=planta02.marcmalavefp23.lan)
+included: /home/marc/VirtualCorp-student/automation/ansible/roles/bind_dns/tasks/zone.yml for dns01 => (item=planta03.marcmalavefp23.lan)
+
+TASK [bind_dns : marcmalavefp23.com - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.com - llegir la zona instal·lada] **************
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.com - decidir el serial] ***********************
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.com - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.lan - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.lan - llegir la zona instal·lada] **************
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.lan - decidir el serial] ***********************
+ok: [dns01]
+
+TASK [bind_dns : marcmalavefp23.lan - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : planta00.marcmalavefp23.lan - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : planta00.marcmalavefp23.lan - llegir la zona instal·lada] *****
+ok: [dns01]
+
+TASK [bind_dns : planta00.marcmalavefp23.lan - decidir el serial] **************
+ok: [dns01]
+
+TASK [bind_dns : planta00.marcmalavefp23.lan - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : planta01.marcmalavefp23.lan - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : planta01.marcmalavefp23.lan - llegir la zona instal·lada] *****
+ok: [dns01]
+
+TASK [bind_dns : planta01.marcmalavefp23.lan - decidir el serial] **************
+ok: [dns01]
+
+TASK [bind_dns : planta01.marcmalavefp23.lan - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : planta02.marcmalavefp23.lan - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : planta02.marcmalavefp23.lan - llegir la zona instal·lada] *****
+ok: [dns01]
+
+TASK [bind_dns : planta02.marcmalavefp23.lan - decidir el serial] **************
+ok: [dns01]
+
+TASK [bind_dns : planta02.marcmalavefp23.lan - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : planta03.marcmalavefp23.lan - renderitzar el contingut sense serial] ***
+ok: [dns01]
+
+TASK [bind_dns : planta03.marcmalavefp23.lan - llegir la zona instal·lada] *****
+ok: [dns01]
+
+TASK [bind_dns : planta03.marcmalavefp23.lan - decidir el serial] **************
+ok: [dns01]
+
+TASK [bind_dns : planta03.marcmalavefp23.lan - instal·lar la zona validada amb named-checkzone] ***
+ok: [dns01]
+
+TASK [bind_dns : Opcions globals (ACL, recursió, reenviador) validades amb named-checkconf] ***
+ok: [dns01]
+
+TASK [bind_dns : Declaració de les zones validada amb named-checkconf] *********
+ok: [dns01]
+
+TASK [bind_dns : Validació completa (configuració + zones) abans d'aplicar] ****
+ok: [dns01]
+
+TASK [bind_dns : Habilitar i iniciar BIND9] ************************************
+ok: [dns01]
+
+TASK [bind_dns : Aplicar els canvis pendents] **********************************
+
+TASK [bind_dns : Comprovar que BIND9 està actiu] *******************************
+ok: [dns01]
+
+TASK [bind_dns : Comprovar que escolta al port 53 (UDP i TCP)] *****************
+ok: [dns01]
+
+PLAY [Configurar els relays DHCP dels routers MikroTik] ************************
+
+TASK [dhcp_relay : Comprovar que s'ha definit el servidor DHCP] ****************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The paramiko connection plugin is deprecated. This feature will be removed from ansible-core version 2.21.
+ok: [mikrotik0] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [mikrotik2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [mikrotik1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [mikrotik3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [dhcp_relay : Llegir l'estat actual de cada relay] ************************
+[WARNING]: ansible-pylibssh not installed, falling back to paramiko
+ok: [mikrotik0] => (item=vcorp-dmz)
+ok: [mikrotik1] => (item=vcorp-planta00)
+ok: [mikrotik2] => (item=vcorp-planta01)
+ok: [mikrotik3] => (item=vcorp-planta03)
+ok: [mikrotik0] => (item=vcorp-privada)
+ok: [mikrotik2] => (item=vcorp-planta02)
+ok: [mikrotik3] => (item=vcorp-direccio)
+
+TASK [dhcp_relay : Crear els relays que no existeixen] *************************
+skipping: [mikrotik0] => (item=vcorp-dmz) 
+skipping: [mikrotik0] => (item=vcorp-privada) 
+skipping: [mikrotik0]
+skipping: [mikrotik1] => (item=vcorp-planta00) 
+skipping: [mikrotik1]
+skipping: [mikrotik2] => (item=vcorp-planta01) 
+skipping: [mikrotik3] => (item=vcorp-planta03) 
+skipping: [mikrotik2] => (item=vcorp-planta02) 
+skipping: [mikrotik3] => (item=vcorp-direccio) 
+skipping: [mikrotik2]
+skipping: [mikrotik3]
+
+TASK [dhcp_relay : Actualitzar i activar els relays amb valors diferents] ******
+skipping: [mikrotik1] => (item=vcorp-planta00) 
+skipping: [mikrotik1]
+skipping: [mikrotik0] => (item=vcorp-dmz) 
+skipping: [mikrotik2] => (item=vcorp-planta01) 
+skipping: [mikrotik2] => (item=vcorp-planta02) 
+skipping: [mikrotik2]
+skipping: [mikrotik3] => (item=vcorp-planta03) 
+skipping: [mikrotik0] => (item=vcorp-privada) 
+skipping: [mikrotik0]
+skipping: [mikrotik3] => (item=vcorp-direccio) 
+skipping: [mikrotik3]
+
+TASK [dhcp_relay : Mostrar els relays configurats] *****************************
+ok: [mikrotik0]
+ok: [mikrotik2]
+ok: [mikrotik1]
+ok: [mikrotik3]
+
+TASK [dhcp_relay : Resultat] ***************************************************
+ok: [mikrotik0] => {
+    "dhcp_relay_print.stdout_lines[0]": [
+        "Flags: X - disabled, I - invalid ",
+        " 0   name=\"vcorp-dmz\" interface=ether3 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.0.193 add-relay-info=no local-address-as-src-ip=no ",
+        "",
+        " 1   name=\"vcorp-privada\" interface=ether4 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.0.129 add-relay-info=no local-address-as-src-ip=no"
+    ]
+}
+ok: [mikrotik1] => {
+    "dhcp_relay_print.stdout_lines[0]": [
+        "Flags: X - disabled, I - invalid ",
+        " 0   name=\"vcorp-planta00\" interface=ether4 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.0.1 add-relay-info=no local-address-as-src-ip=no"
+    ]
+}
+ok: [mikrotik2] => {
+    "dhcp_relay_print.stdout_lines[0]": [
+        "Flags: X - disabled, I - invalid ",
+        " 0   name=\"vcorp-planta01\" interface=ether4 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.1.1 add-relay-info=no local-address-as-src-ip=no ",
+        "",
+        " 1   name=\"vcorp-planta02\" interface=ether5 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.2.1 add-relay-info=no local-address-as-src-ip=no"
+    ]
+}
+ok: [mikrotik3] => {
+    "dhcp_relay_print.stdout_lines[0]": [
+        "Flags: X - disabled, I - invalid ",
+        " 0   name=\"vcorp-planta03\" interface=ether3 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.3.1 add-relay-info=no local-address-as-src-ip=no ",
+        "",
+        " 1   name=\"vcorp-direccio\" interface=ether4 dhcp-server-vrf=main dhcp-server=10.15.0.136 delay-threshold=none local-address=10.15.3.129 add-relay-info=no local-address-as-src-ip=no"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+dhcp01                     : ok=11   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+dns01                      : ok=45   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+mikrotik0                  : ok=4    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik1                  : ok=4    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik2                  : ok=4    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik3                  : ok=4    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+[0;32m[ OK ][0m Servei DHCP desplegat
+[0;34m[INFO][0m Comprovant el servei DNS a 10.15.0.137
+[0;32m[ OK ][0m websrv.marcmalavefp23.com -> 10.15.0.197
+[0;32m[ OK ][0m dbsrv.marcmalavefp23.lan -> 10.15.0.134
+[0;32m[ OK ][0m printer.planta02.marcmalavefp23.lan -> 10.15.2.65
+[0;32m[ OK ][0m example.com -> 172.66.147.243
+[0;32m[ OK ][0m Servei DNS desplegat

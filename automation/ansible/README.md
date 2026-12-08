@@ -203,8 +203,8 @@ Evidències: `docs/evidencies/a3_wg_1.txt`, `a3_wg_2.txt`, `a3_wg_proves.txt`,
 |---|---|
 | Grup `routeros` (mikrotik0–3) | `inventories/lab.yml`; connexió a `group_vars/routeros.yml` |
 | Accés a mikrotik1–3 | Per la VPN: 10.15.0.1, 10.15.1.1, 10.15.3.1 (port 22). mikrotik0: 127.0.0.1:2200 |
-| Grup `dhcp_servers` (dhcp01) | `inventories/lab.yml` (10.15.0.136, root, clau `vcorp_sysadmin`) |
-| Àmbits de Kea | `group_vars/dhcp_servers.yml` |
+| Grup `kea_dhcp` (dhcp01) | Inventari generat per Terraform `inventories/proxmox_lxc.yml` (activitat 5) |
+| Àmbits de Kea | `group_vars/kea_dhcp.yml` |
 | Reserves MAC → IP | `configs/address-plan.tsv` (font única) |
 | Relays de cada router | `host_vars/mikrotik0..3.yml` |
 | Servidor DHCP dels relays | `dhcp_relay_server` = `hostvars['dhcp01'].ansible_host` |
@@ -298,3 +298,154 @@ Evidències: `docs/evidencies/a4_*.txt`.
 |---|---|---|
 | Tots els servidors envien el mateix `client-id` | El DUID de dhcpcd es va generar al template i l'hereten els clons | `match-client-id: false` a Kea: el client s'identifica per la MAC (com les reserves) |
 | Segona execució amb `changed=1` a dhcp01 després del canvi anterior | Canvi intencionat de configuració | Esperat: la tercera execució torna a `changed=0` |
+
+---
+
+# Activitat 5: DNS BIND9 (dns01) i integració amb Kea
+
+## 15. Inventari: lab.yml + inventari generat per Terraform
+
+`ansible.cfg` fa servir `inventory = inventories`: Ansible carrega `lab.yml` (laboratori) i
+`proxmox_lxc.yml` (generat per Terraform, ignorat per Git, no s'edita a mà).
+
+| Grup | Origen | Hosts |
+|---|---|---|
+| `terraform_services` | Terraform | dhcp01 (MAC de Proxmox, 10.15.0.136/26), dns01 (MAC 02:00:00:00:00:89, sense IP) |
+| `kea_dhcp` | Terraform | dhcp01 |
+| `bind_dns` | Terraform | dns01 |
+
+- `group_vars/all/terraform_services.yml`: `terraform_service_ip_assignments` (dns01 → 10.15.0.137).
+- `group_vars/terraform_services.yml`: usuari root, clau i `ansible_host` = adreça estàtica de Terraform o,
+  si no n'hi ha, la de `terraform_service_ip_assignments`. Accés amb `StrictHostKeyChecking=accept-new`
+  (contenidors recreables: s'accepta la clau la primera vegada).
+- `host_vars/pve01.yml`: accés root a pve01 per reiniciar contenidors amb `pct`.
+
+## 16. Kea: reserves dels serveis Terraform
+
+El rol `kea_dhcp` llegeix el pla (`configs/address-plan.tsv`, convertit a diccionaris amb
+`community.general.from_csv`) i, a més, els hosts de `terraform_services`:
+
+1. Per a cada servei: MAC (`vcorp_mac_address`), xarxa (`vcorp_network`) i adreça
+   (`vcorp_ipv4_cidr` o `terraform_service_ip_assignments`).
+2. Valida MAC (format), xarxa (ha d'existir com a àmbit) i **una única adreça**.
+3. Comprova que no hi ha MAC ni IP repetides entre totes les reserves.
+4. Afegeix les reserves de dhcp01 (.136) i dns01 (.137) al subnet `privada` (fora del pool .160–.190).
+
+Altres canvis: domini `marcmalavefp23.lan` i `domain-search` per planta
+(`plantaNN.marcmalavefp23.lan, marcmalavefp23.lan`). DNS anunciat: 10.15.0.137.
+
+## 17. Playbook `configure_dhcp_dns.yml`
+
+| Jugada | Hosts | Què fa |
+|---|---|---|
+| 1 | kea_dhcp | Kea amb les reserves dels equips i dels serveis Terraform |
+| 2 | bind_dns | Si dns01 no respon a 10.15.0.137 → `pct reboot 202` a pve01 perquè demani la reserva; espera l'SSH |
+| 3 | bind_dns | Rol `bind_dns` (només quan dns01 ja té el lease reservat) |
+| 4 | routeros | Relays DHCP |
+
+## 18. Disseny de BIND9 (rol `bind_dns`)
+
+### Fitxers
+
+| Fitxer | Contingut |
+|---|---|
+| `/etc/bind/named.conf.options` | ACL `vcorp_trusted`, consultes, recursió, reenviador, transferències |
+| `/etc/bind/named.conf.local` | Declaració de les 6 zones (`type primary`) |
+| `/etc/bind/zones/db.<zona>` | Dades de zona (root:bind 0644) |
+| `inventories/group_vars/bind_dns.yml` | Dades versionades: zones, registres, TTL i SOA |
+| `roles/bind_dns/templates/*.j2` | Plantilles de configuració i de zona |
+
+Separació: les opcions globals, la declaració de zones i les dades de cada zona són fitxers diferents;
+un canvi de registres només rescriu la zona afectada i fa `rndc reload` (no reinicia el servei).
+
+### Zones (delegació marcmalavefp23)
+
+| Zona | Registres |
+|---|---|
+| `marcmalavefp23.com` (DMZ) | `ns1`, `websrv` → 10.15.0.197, `www` CNAME websrv |
+| `marcmalavefp23.lan` (interna) | `ns1`/`dns01` .137, `dhcp01` .136, `pve01` .133, `dbsrv` .134, `infosrv` .135, `websrv` .197; NS de delegació de les 4 subzones |
+| `planta00.marcmalavefp23.lan` | `printer` .0.65, `expo1`–`expo4` .33–.36, `gw` .0.1 |
+| `planta01.marcmalavefp23.lan` | `printer` .1.65, `p1web` .11, `p1db` .12, `p2web` .13, `p2db` .14, `gw` .1.1 |
+| `planta02.marcmalavefp23.lan` | `printer` .2.65, `p3web` .11, `p3db` .12, `gw` .2.1 |
+| `planta03.marcmalavefp23.lan` | `printer` .3.65, `gw` .3.1, `gw-direccio` .3.129 |
+
+**Direcció**: forma part de la planta 3 (`planta03.marcmalavefp23.lan`). Els seus equips (dir1–dir3) reben
+adreça dinàmica del pool .200–.250 i no tenen registre A fix; es publica la passarel·la `gw-direccio`.
+Si en el futur tenen reserva, es publicaran com `dirN.planta03.marcmalavefp23.lan`.
+
+**Coherència**: els registres indiquen el *host*, no l'adreça. L'adreça surt de `configs/address-plan.tsv`
+i de `terraform_service_ip_assignments` (les mateixes fonts que les reserves de Kea). Només les passarel·les
+dels routers porten `ip`. Una tasca valida que tots els registres tenen adreça abans de generar les zones.
+
+### SOA i TTL
+
+| Valor | | Motiu |
+|---|---|---|
+| TTL per defecte | 3600 s | Equilibri entre càrrega i temps de propagació dels canvis |
+| refresh / retry | 3600 / 900 s | Valors estàndard (no hi ha secundaris) |
+| expire | 604800 s (7 dies) | Recomanat per a zones estables |
+| negative TTL | 300 s | Un nom nou es veu als 5 minuts com a màxim |
+| serial | AAAAMMDDnn | Es manté si les dades no canvien; si canvien, max(avui·100+1, serial+1). Idempotent i monòton |
+
+### Validació i recàrrega segura
+
+1. Cada zona es genera amb `validate: named-checkzone <zona> %s` (si falla, no se substitueix el fitxer bo).
+2. `named.conf.options` i `named.conf.local` amb `validate: named-checkconf %s`.
+3. `named-checkconf -z /etc/bind/named.conf` valida la configuració completa i totes les zones.
+4. Handlers: canvis de zona → `rndc reload`; canvis d'opcions → reinici de `named`.
+5. Comprovació final: `named` actiu i escoltant al 53/UDP i 53/TCP.
+
+### Seguretat i resolució externa
+
+| Mesura | Configuració |
+|---|---|
+| Consultes | `allow-query { vcorp_trusted; }` (127.0.0.0/8 + 10.15.0.0/16: LAN, CPD, DMZ i túnel VPN), UDP i TCP |
+| Recursió | `recursion yes` + `allow-recursion` i `allow-query-cache` només per a `vcorp_trusted`: **no és un resolvedor obert** |
+| Dominis externs | `forwarders { 8.8.8.8; }; forward only;`, `dnssec-validation auto` |
+| Transferències | `allow-transfer { none; }` global i a cada zona (no hi ha secundaris); `allow-update { none; }` |
+| Informació | `version "not disclosed"`, `minimal-responses yes` |
+| Exposició | El port 53 no es publica a Internet: els únics reenviaments de VirtualBox són SSH (2200) i WireGuard (51820) |
+| Permisos | Zones root:bind 0644 (named només les llegeix); `named` s'executa com a usuari `bind` |
+| Logs | journald: `journalctl -u named` |
+
+**Autoritatiu i recursiu al mateix servidor**: en un laboratori amb un sol servidor i clients només interns,
+es combinen amb ACL. En producció és recomanable separar-los (autoritatiu públic sense recursió per a
+`marcmalavefp23.com` i resolvedor intern per als clients) per reduir la superfície d'atac.
+Si hi hagués secundaris, les transferències es protegirien amb claus TSIG.
+
+**Tallafoc**: no s'ha afegit nftables dins del contenidor sense privilegis; el control d'accés es fa amb
+les ACL de BIND9 i la topologia (sense reenviament del port 53). Com a millora es pot activar el tallafoc de
+Proxmox per al CT 202 (només 53/udp, 53/tcp i 22/tcp des de 10.15.0.0/16).
+
+### Bootstrap de dns01
+
+dns01 rep per DHCP el DNS 10.15.0.137 (ell mateix). Abans d'instal·lar BIND9 no hi ha resolució, de manera
+que el rol, **només si `getent hosts deb.debian.org` falla**, posa temporalment `nameserver 8.8.8.8` per
+instal·lar paquets. A la segona execució la resolució ja funciona a través de BIND9 i la tasca no fa res.
+
+## 19. Proves (activitat 5)
+
+| Prova | Resultat |
+|---|---|
+| Terraform: afegir dns01 | `2 to add, 0 to change, 0 to destroy`; dhcp01 intacte. Segon pla: *No changes* |
+| Inventari | dns01 amb MAC 02:00:00:00:00:89 i `ansible_host` 10.15.0.137 resolt des de la llista |
+| Playbook 1a / 2a | dhcp01 `changed=2` → 0 · dns01 `changed=14` → 0 · routers 0 |
+| Lease de dns01 | 10.15.0.137 per a 02:00:00:00:00:89, també després de reiniciar el contenidor |
+| Zones | SOA i NS correctes a les 6 zones, resposta autoritativa (`aa`) |
+| Registres A | Tots coincideixen amb el pla (p. ex. printer.planta02 → 10.15.2.65) |
+| Domini extern | example.com resolt via reenviador (sense `aa`, amb `ad`) |
+| TCP | Resposta correcta |
+| Clients (dbsrv, websrv, conserge1, dev1, p3web, corp1) | `nameserver 10.15.0.137` (cap 8.8.8.8); resolen servidor intern, impressora de la planta, websrv.com i example.com; a les plantes, `printer` amb nom curt gràcies a `domain-search` |
+| Reinici de dns01 | `named` actiu i consultes correctes |
+| `make deploy_dns` | Desplegament complet i comprovació final de 4 noms |
+
+Evidències: `docs/evidencies/a5_*.txt`.
+
+## 20. Incidències (activitat 5)
+
+| Incidència | Causa | Solució |
+|---|---|---|
+| `object of type 'list' has no attribute 4` | Ansible 2.20 no accepta índexs numèrics a `selectattr`/`map(attribute=...)` | El TSV es converteix a diccionaris amb columnes amb nom (`community.general.from_csv`) |
+| `delimiter must be a unicode character, not a string of length 2` | Dins de YAML amb `>-`, `'\t'` no es converteix en tabulador | Tabulador i salt de línia definits com a variables YAML amb cometes dobles (`"\t"`, `"\n"`) |
+| dns01 obté primer una IP del pool | Arrenca abans que Kea tingui la seva reserva | Jugada que, si no respon a .137, fa `pct reboot 202` (només la primera vegada) |
+| Primera comprovació de dns01 marcada `...ignoring` | És la detecció anterior | Esperat; a la segona execució no es reinicia (`skipped`) |
