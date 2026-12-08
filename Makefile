@@ -11,7 +11,7 @@ export VBOX_ROOT_GROUP VM_ROUTERS_GROUP VM_TEMPLATES_GROUP VBOXMANAGE_BIN
 BASH_DIR := $(PROJECT_ROOT)/infrastructure/bash
 BOOTSTRAP_DIR := $(PROJECT_ROOT)/automation/scripts/bootstrap
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates deploy_equipment delete_equipment deploy_pve01
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates delete_templates deploy_equipment delete_equipment deploy_pve01 deploy_dhcp
 
 help:
 	@printf '%s\n' \
@@ -61,3 +61,7 @@ delete_equipment:
 # Instal·lació desatesa de Proxmox VE a pve01
 deploy_pve01:
 	"$(BASH_DIR)/deploy_pve01.sh"
+
+# Desplegament complet del servei DHCP (Terraform dhcp01 + Ansible Kea i relays)
+deploy_dhcp:
+	"$(BASH_DIR)/deploy_dhcp.sh"

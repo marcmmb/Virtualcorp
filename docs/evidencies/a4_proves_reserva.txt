@@ -1,0 +1,32 @@
+== Reserva dbsrv: 3 arrencades
+================ dbsrv  (MAC 08:00:27:0f:01:34)
+Lease a Kea: 10.15.0.134,08:00:27:0f:01:34,,3600,1796771075,2,0,0,dbsrv,0,,0
+hostname: dbsrv
+enp0s3           UP             10.15.0.134/26 
+default via 10.15.0.129 dev enp0s3 proto dhcp src 10.15.0.134 metric 1002 
+nameserver 10.15.0.137
+================ dbsrv  (MAC 08:00:27:0f:01:34)
+Lease a Kea: 10.15.0.134,08:00:27:0f:01:34,,3600,1796771166,2,0,0,dbsrv,0,,0
+hostname: dbsrv
+enp0s3           UP             10.15.0.134/26 
+default via 10.15.0.129 dev enp0s3 proto dhcp src 10.15.0.134 metric 1002 
+nameserver 10.15.0.137
+================ dbsrv  (MAC 08:00:27:0f:01:34)
+Lease a Kea: 10.15.0.134,08:00:27:0f:01:34,,3600,1796771257,2,0,0,dbsrv,0,,0
+hostname: dbsrv
+enp0s3           UP             10.15.0.134/26 
+default via 10.15.0.129 dev enp0s3 proto dhcp src 10.15.0.134 metric 1002 
+nameserver 10.15.0.137
+== pl1: dos servidors amb el mateix DUID a la mateixa xarxa
+================ p1web  (MAC 08:00:27:0f:10:11)
+Lease a Kea: 10.15.1.11,08:00:27:0f:10:11,,3600,1796771348,11,0,0,p1web,0,,0
+hostname: p1web
+enp0s3           UP             10.15.1.11/24 
+default via 10.15.1.1 dev enp0s3 proto dhcp src 10.15.1.11 metric 1002 
+nameserver 10.15.0.137
+================ p1db  (MAC 08:00:27:0f:10:12)
+Lease a Kea: 10.15.1.12,08:00:27:0f:10:12,,3600,1796771449,11,0,0,p1db,0,,0
+hostname: p1db
+enp0s3           UP             10.15.1.12/24 
+default via 10.15.1.1 dev enp0s3 proto dhcp src 10.15.1.12 metric 1002 
+nameserver 10.15.0.137

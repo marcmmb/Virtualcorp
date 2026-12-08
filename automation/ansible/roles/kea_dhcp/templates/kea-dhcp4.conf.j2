@@ -15,6 +15,8 @@
       "lfc-interval": 3600
     },
     "authoritative": true,
+    // Els clons comparteixen el DUID del template: s'identifica el client per la MAC
+    "match-client-id": false,
     "valid-lifetime": {{ kea_valid_lifetime }},
     "renew-timer": {{ (kea_valid_lifetime / 4) | int }},
     "rebind-timer": {{ (kea_valid_lifetime * 7 / 8) | int }},

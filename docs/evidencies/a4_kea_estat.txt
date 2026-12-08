@@ -1,0 +1,17 @@
+active
+UNCONN 0      0        10.15.0.136:67        0.0.0.0:*    users:(("kea-dhcp4",pid=1089,fd=11))
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.064 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_ADD_IFACE listening on interface eth0
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.064 INFO  [kea-dhcp4.dhcp4/1089.137704176015296] DHCP4_CONFIG_COMPLETE DHCPv4 server has completed configuration: added IPv4 subnets: 7; DDNS: disabled
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.066 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_MEMFILE_DB opening memory file lease database: lfc-interval=3600 name=/var/lib/kea/kea-leases4.csv persist=true type=memfile universe=4
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.066 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_MEMFILE_LEASE_FILE_LOAD loading leases from file /var/lib/kea/kea-leases4.csv
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.068 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_MEMFILE_EXTRACT_EXTENDED_INFO4 extracting extended info saw 0 leases, extended info sanity checks modified 0 / updated 0 leases and 0 leases have relay or remote id
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.068 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_MEMFILE_LFC_SETUP setting up the Lease File Cleanup interval to 3600 sec
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.0.192/27
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.0.128/26
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.0.0/25
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.1.0/24
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.2.0/24
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.3.0/25
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.077 INFO  [kea-dhcp4.dhcpsrv/1089.137704176015296] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 10.15.3.128/25
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.078 WARN  [kea-dhcp4.dhcp4/1089.137704176015296] DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 1, queue size: 64
+Dec 08 19:27:45 dhcp01 kea-dhcp4[1089]: 2026-12-08 19:27:45.078 INFO  [kea-dhcp4.dhcp4/1089.137704176015296] DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started

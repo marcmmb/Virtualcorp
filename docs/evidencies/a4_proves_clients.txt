@@ -1,0 +1,38 @@
+================ dbsrv  (MAC 08:00:27:0f:01:34)
+Lease a Kea: 10.15.0.134,08:00:27:0f:01:34,ff:27:0f:01:34:00:01:00:01:32:9f:22:1d:08:00:27:ef:35:7c,3600,1796761790,2,0,0,dbsrv,0,,0
+hostname: dbsrv
+enp0s3           UP             10.15.0.134/26 
+default via 10.15.0.129 dev enp0s3 proto dhcp src 10.15.0.134 metric 1002 
+nameserver 10.15.0.137
+================ websrv  (MAC 08:00:27:0f:01:97)
+Lease a Kea: 10.15.0.197,08:00:27:0f:01:97,ff:27:0f:01:97:00:01:00:01:32:9f:22:1d:08:00:27:ef:35:7c,3600,1796761892,1,0,0,websrv,0,,0
+hostname: websrv
+enp0s3           UP             10.15.0.197/27 
+default via 10.15.0.193 dev enp0s3 proto dhcp src 10.15.0.197 metric 1002 
+nameserver 10.15.0.137
+================ conserge1  (MAC 08:00:27:0f:00:40)
+Lease a Kea: 10.15.0.100,08:00:27:0f:00:40,01:08:00:27:0f:00:40,3600,1796761994,10,0,0,conserge1,0,,0
+hostname: conserge1
+enp0s3           UP             10.15.0.100/25 
+default via 10.15.0.1 dev enp0s3 proto dhcp src 10.15.0.100 metric 100 
+nameserver 10.15.0.137
+================ dev1  (MAC 08:00:27:0f:11:01)
+Lease a Kea: 10.15.1.100,08:00:27:0f:11:01,01:08:00:27:0f:11:01,3600,1796762115,11,0,0,dev1,0,,0
+hostname: dev1
+enp0s3           UP             10.15.1.100/24 
+default via 10.15.1.1 dev enp0s3 proto dhcp src 10.15.1.100 metric 100 
+nameserver 10.15.0.137
+================ p3web  (MAC 08:00:27:0f:20:11)
+Lease a Kea: 10.15.2.11,08:00:27:0f:20:11,ff:27:0f:20:11:00:01:00:01:32:9f:22:1d:08:00:27:ef:35:7c,3600,1796762234,12,0,0,p3web,0,,0
+hostname: p3web
+enp0s3           UP             10.15.2.11/24 
+default via 10.15.2.1 dev enp0s3 proto dhcp src 10.15.2.11 metric 1002 
+nameserver 10.15.0.137
+================ corp1  (MAC 08:00:27:0f:31:01)
+Lease a Kea: 10.15.3.100,08:00:27:0f:31:01,01:08:00:27:0f:31:01,3600,1796762338,13,0,0,corp1,0,,0
+hostname: corp1
+enp0s3           UP             10.15.3.100/25 
+default via 10.15.3.1 dev enp0s3 proto dhcp src 10.15.3.100 metric 100 
+nameserver 10.15.0.137
+================ dir1  (MAC 08:00:27:0f:32:01)
+Lease a Kea: 10.15.3.200,08:00:27:0f:32:01,01:08:00:27:0f:32:01,3600,1796762458,14,0,0,dir1,0,,0
