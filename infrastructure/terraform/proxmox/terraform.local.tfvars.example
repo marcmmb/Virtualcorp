@@ -1,0 +1,4 @@
+# Copia aquest fitxer a terraform.local.tfvars (ignorat per Git) i fes:
+#   chmod 600 terraform.local.tfvars
+# Posa-hi el secret del token API de terraform@pve!tf
+proxmox_api_token_secret = "CANVIA_AIXO"
