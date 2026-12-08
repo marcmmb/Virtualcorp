@@ -1,0 +1,60 @@
+
+PLAY [Iniciar els routers de VirtualCorp] **************************************
+
+TASK [Aplicar el rol d'inici a cada router] ************************************
+included: start_vm for localhost => (item=mikrotik0)
+included: start_vm for localhost => (item=mikrotik1)
+included: start_vm for localhost => (item=mikrotik2)
+included: start_vm for localhost => (item=mikrotik3)
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+ok: [localhost]
+
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+skipping: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=12   changed=0    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+

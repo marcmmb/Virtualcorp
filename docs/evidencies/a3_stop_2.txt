@@ -1,0 +1,72 @@
+
+PLAY [Aturar els routers de VirtualCorp] ***************************************
+
+TASK [Aplicar el rol d'aturada a cada router] **********************************
+included: stop_vm for localhost => (item=mikrotik0)
+included: stop_vm for localhost => (item=mikrotik1)
+included: stop_vm for localhost => (item=mikrotik2)
+included: stop_vm for localhost => (item=mikrotik3)
+
+TASK [stop_vm : Comprovar que s'ha indicat la màquina virtual] *****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stop_vm : Consultar l'estat de la màquina virtual] ***********************
+ok: [localhost]
+
+TASK [stop_vm : Demanar l'aturada ordenada si està en execució] ****************
+skipping: [localhost]
+
+TASK [stop_vm : Esperar que la màquina quedi apagada] **************************
+skipping: [localhost]
+
+TASK [stop_vm : Comprovar que s'ha indicat la màquina virtual] *****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stop_vm : Consultar l'estat de la màquina virtual] ***********************
+ok: [localhost]
+
+TASK [stop_vm : Demanar l'aturada ordenada si està en execució] ****************
+skipping: [localhost]
+
+TASK [stop_vm : Esperar que la màquina quedi apagada] **************************
+skipping: [localhost]
+
+TASK [stop_vm : Comprovar que s'ha indicat la màquina virtual] *****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stop_vm : Consultar l'estat de la màquina virtual] ***********************
+ok: [localhost]
+
+TASK [stop_vm : Demanar l'aturada ordenada si està en execució] ****************
+skipping: [localhost]
+
+TASK [stop_vm : Esperar que la màquina quedi apagada] **************************
+skipping: [localhost]
+
+TASK [stop_vm : Comprovar que s'ha indicat la màquina virtual] *****************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stop_vm : Consultar l'estat de la màquina virtual] ***********************
+ok: [localhost]
+
+TASK [stop_vm : Demanar l'aturada ordenada si està en execució] ****************
+skipping: [localhost]
+
+TASK [stop_vm : Esperar que la màquina quedi apagada] **************************
+skipping: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=12   changed=0    unreachable=0    failed=0    skipped=8    rescued=0    ignored=0   
+

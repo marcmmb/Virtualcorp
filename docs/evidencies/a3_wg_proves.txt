@@ -1,0 +1,100 @@
+== Estat del túnel
+interface: vcorp-wg
+  public key: m03lyoikmFnxA7e9x2DcDs3sLm1rdLLPfNoXM924oEM=
+  private key: (hidden)
+  listening port: 54259
+
+peer: o80S8Me7t7t0noYUPuPwcpLh+BkYpKXJku2dmLgoQGg=
+  endpoint: 127.0.0.1:51820
+  allowed ips: 10.15.10.0/24, 10.15.0.128/26, 10.15.0.192/27, 10.15.0.0/25, 10.15.1.0/24, 10.15.2.0/24, 10.15.3.0/25
+  latest handshake: 9 seconds ago
+  transfer: 92 B received, 180 B sent
+  persistent keepalive: every 25 seconds
+== Router (túnel)
+PING 10.15.10.1 (10.15.10.1) 56(84) bytes of data.
+64 bytes from 10.15.10.1: icmp_seq=1 ttl=64 time=0.471 ms
+64 bytes from 10.15.10.1: icmp_seq=2 ttl=64 time=0.537 ms
+
+--- 10.15.10.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1004ms
+rtt min/avg/max/mdev = 0.471/0.504/0.537/0.033 ms
+== privada gw / pve01
+PING 10.15.0.129 (10.15.0.129) 56(84) bytes of data.
+64 bytes from 10.15.0.129: icmp_seq=1 ttl=64 time=0.312 ms
+64 bytes from 10.15.0.129: icmp_seq=2 ttl=64 time=2.43 ms
+
+--- 10.15.0.129 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1021ms
+rtt min/avg/max/mdev = 0.312/1.372/2.433/1.060 ms
+PING 10.15.0.133 (10.15.0.133) 56(84) bytes of data.
+
+--- 10.15.0.133 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1019ms
+
+== dmz gw
+PING 10.15.0.193 (10.15.0.193) 56(84) bytes of data.
+64 bytes from 10.15.0.193: icmp_seq=1 ttl=64 time=0.589 ms
+64 bytes from 10.15.0.193: icmp_seq=2 ttl=64 time=0.510 ms
+
+--- 10.15.0.193 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1004ms
+rtt min/avg/max/mdev = 0.510/0.549/0.589/0.039 ms
+== pl0 gw (router1)
+PING 10.15.0.1 (10.15.0.1) 56(84) bytes of data.
+64 bytes from 10.15.0.1: icmp_seq=1 ttl=63 time=0.878 ms
+64 bytes from 10.15.0.1: icmp_seq=2 ttl=63 time=0.606 ms
+
+--- 10.15.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1021ms
+rtt min/avg/max/mdev = 0.606/0.742/0.878/0.136 ms
+== pl1 / pl2 gw (router2)
+PING 10.15.1.1 (10.15.1.1) 56(84) bytes of data.
+64 bytes from 10.15.1.1: icmp_seq=1 ttl=62 time=0.858 ms
+64 bytes from 10.15.1.1: icmp_seq=2 ttl=62 time=1.17 ms
+
+--- 10.15.1.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1021ms
+rtt min/avg/max/mdev = 0.858/1.012/1.166/0.154 ms
+PING 10.15.2.1 (10.15.2.1) 56(84) bytes of data.
+64 bytes from 10.15.2.1: icmp_seq=1 ttl=62 time=0.690 ms
+64 bytes from 10.15.2.1: icmp_seq=2 ttl=62 time=1.21 ms
+
+--- 10.15.2.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1022ms
+rtt min/avg/max/mdev = 0.690/0.952/1.214/0.262 ms
+== pl3 gw (router3)
+PING 10.15.3.1 (10.15.3.1) 56(84) bytes of data.
+64 bytes from 10.15.3.1: icmp_seq=1 ttl=61 time=0.880 ms
+64 bytes from 10.15.3.1: icmp_seq=2 ttl=61 time=1.47 ms
+
+--- 10.15.3.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1021ms
+rtt min/avg/max/mdev = 0.880/1.175/1.471/0.295 ms
+== pl3_direccio (HA DE FALLAR)
+PING 10.15.3.129 (10.15.3.129) 56(84) bytes of data.
+
+--- 10.15.3.129 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1020ms
+
+BLOQUEJAT: correcte
+== Internet directe (túnel dividit)
+8.8.8.8 via 192.168.1.1 dev wlo1 src 192.168.1.43 uid 1000 
+    cache 
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=118 time=153 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=118 time=176 ms
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 152.846/164.580/176.314/11.734 ms
+== pve01 per la VPN
+PING 10.15.0.133 (10.15.0.133) 56(84) bytes of data.
+64 bytes from 10.15.0.133: icmp_seq=1 ttl=63 time=1.56 ms
+64 bytes from 10.15.0.133: icmp_seq=2 ttl=63 time=0.999 ms
+
+--- 10.15.0.133 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.999/1.280/1.562/0.281 ms
+Warning: Permanently added '10.15.0.133' (ED25519) to the list of known hosts.
+pve01
+vmbr0            UP             10.15.0.133/26 fe80::a00:27ff:fe0f:133/64 

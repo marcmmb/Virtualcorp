@@ -1,0 +1,36 @@
+---
+# VirtualCorp - Delegació 15 - Variables NO secretes de la VPN WireGuard
+# Les claus privades i el fitxer del client es generen a artifacts/vpn (ignorat per Git).
+
+# Servidor (mikrotik0)
+wg_interface: wg-vcorp
+wg_listen_port: 51820
+wg_tunnel_network: 10.15.10.0/24
+wg_server_address: 10.15.10.1/24
+
+# Client
+wg_client_name: marc-portatil
+wg_client_ip: 10.15.10.2
+wg_client_prefix: 24
+wg_client_conf_name: vcorp-wg.conf
+
+# Xarxes de VirtualCorp autoritzades a través de la VPN (túnel dividit).
+# pl3_direccio (10.15.3.128/25) NO hi és: la xarxa de direcció queda fora de la VPN.
+wg_allowed_networks:
+  - 10.15.0.128/26   # privada (CPD: pve01, dbsrv, infosrv)
+  - 10.15.0.192/27   # dmz (websrv)
+  - 10.15.0.0/25     # pl0 (planta baixa)
+  - 10.15.1.0/24     # pl1 (planta 1)
+  - 10.15.2.0/24     # pl2 (planta 2)
+  - 10.15.3.0/25     # pl3 (planta 3)
+wg_address_list: vcorp-wg-allowed
+
+# Endpoint i reenviament UDP de VirtualBox (NIC1 NAT de mikrotik0)
+# Valor de laboratori: el client és al mateix node de control.
+wg_endpoint_host: 127.0.0.1
+wg_endpoint_port: 51820
+wg_vbox_vm: mikrotik0
+wg_vbox_rule_name: wireguard
+
+# Directori local per a claus i fitxer del client (fora de Git)
+wg_artifacts_dir: "{{ playbook_dir }}/../../../artifacts/vpn"

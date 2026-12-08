@@ -1,0 +1,20 @@
+---
+# Escriu el fitxer de configuració del client amb permisos restrictius
+- name: Llegir la clau privada del client
+  ansible.builtin.slurp:
+    src: "{{ wg_artifacts_dir }}/{{ wg_client_name }}.key"
+  register: wg_client_key_raw
+  no_log: true
+
+- name: Generar el fitxer de configuració del client
+  ansible.builtin.template:
+    src: vcorp-wg.conf.j2
+    dest: "{{ wg_artifacts_dir }}/{{ wg_client_conf_name }}"
+    mode: "0600"
+  vars:
+    wg_client_private_key: "{{ wg_client_key_raw.content | b64decode | trim }}"
+  no_log: true
+
+- name: Mostrar on s'ha desat el fitxer del client
+  ansible.builtin.debug:
+    msg: "Fitxer del client: {{ (wg_artifacts_dir ~ '/' ~ wg_client_conf_name) | realpath }}"

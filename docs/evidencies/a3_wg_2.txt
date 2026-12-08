@@ -1,0 +1,102 @@
+
+PLAY [Generar o llegir les claus del client (node de control)] *****************
+
+TASK [Claus del client WireGuard] **********************************************
+included: wireguard_client for localhost
+
+TASK [wireguard_client : Crear el directori local de la VPN (fora de Git)] *****
+ok: [localhost]
+
+TASK [wireguard_client : Generar la clau privada del client si no existeix] ****
+ok: [localhost]
+
+TASK [wireguard_client : Derivar la clau pública del client] *******************
+ok: [localhost]
+
+TASK [wireguard_client : Llegir la clau pública del client] ********************
+ok: [localhost]
+
+TASK [wireguard_client : Desar la clau pública del client com a variable] ******
+ok: [localhost]
+
+PLAY [Configurar el servidor WireGuard a mikrotik0] ****************************
+
+TASK [wireguard_server : Consultar la configuració de VirtualBox de mikrotik0] ***
+ok: [mikrotik0 -> localhost]
+
+TASK [wireguard_server : Crear el reenviament UDP 127.0.0.1:51820 -> mikrotik0:51820] ***
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Comprovar si existeix la interfície wg-vcorp] *********
+ok: [mikrotik0]
+
+TASK [wireguard_server : Crear la interfície wg-vcorp (RouterOS genera la clau privada)] ***
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Comprovar l'adreça 10.15.10.1/24] *********************
+ok: [mikrotik0]
+
+TASK [wireguard_server : Assignar l'adreça 10.15.10.1/24 a wg-vcorp] ***********
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Comprovar el peer marc-portatil] **********************
+ok: [mikrotik0]
+
+TASK [wireguard_server : Registrar el peer marc-portatil (10.15.10.2/32)] ******
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Comprovar les xarxes autoritzades a vcorp-wg-allowed] ***
+ok: [mikrotik0] => (item=10.15.0.128/26)
+ok: [mikrotik0] => (item=10.15.0.192/27)
+ok: [mikrotik0] => (item=10.15.0.0/25)
+ok: [mikrotik0] => (item=10.15.1.0/24)
+ok: [mikrotik0] => (item=10.15.2.0/24)
+ok: [mikrotik0] => (item=10.15.3.0/25)
+
+TASK [wireguard_server : Afegir les xarxes que falten a vcorp-wg-allowed] ******
+skipping: [mikrotik0] => (item=10.15.0.128/26) 
+skipping: [mikrotik0] => (item=10.15.0.192/27) 
+skipping: [mikrotik0] => (item=10.15.0.0/25) 
+skipping: [mikrotik0] => (item=10.15.1.0/24) 
+skipping: [mikrotik0] => (item=10.15.2.0/24) 
+skipping: [mikrotik0] => (item=10.15.3.0/25) 
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Consultar les regles del tallafoc] ********************
+ok: [mikrotik0]
+
+TASK [wireguard_server : Acceptar el port UDP 51820 a input (abans de qualsevol altra regla)] ***
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Permetre el túnel només cap a les xarxes autoritzades (forward)] ***
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Descartar la resta de trànsit del túnel (forward)] ****
+skipping: [mikrotik0]
+
+TASK [wireguard_server : Llegir la clau pública de wg-vcorp] *******************
+ok: [mikrotik0]
+
+TASK [wireguard_server : Desar la clau pública del servidor] *******************
+ok: [mikrotik0]
+
+PLAY [Escriure el fitxer de configuració del client (node de control)] *********
+
+TASK [Fitxer del client WireGuard] *********************************************
+included: wireguard_client for localhost
+
+TASK [wireguard_client : Llegir la clau privada del client] ********************
+ok: [localhost]
+
+TASK [wireguard_client : Generar el fitxer de configuració del client] *********
+ok: [localhost]
+
+TASK [wireguard_client : Mostrar on s'ha desat el fitxer del client] ***********
+ok: [localhost] => {
+    "msg": "Fitxer del client: /home/marc/VirtualCorp-student/artifacts/vpn/vcorp-wg.conf"
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+mikrotik0                  : ok=8    changed=0    unreachable=0    failed=0    skipped=8    rescued=0    ignored=0   
+

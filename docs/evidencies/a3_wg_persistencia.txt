@@ -1,0 +1,19 @@
+== Persistència: després de reiniciar mikrotik0
+Forwarding(0)="ssh,tcp,127.0.0.1,2200,,22"
+Forwarding(1)="wireguard,udp,127.0.0.1,51820,,51820"
+  latest handshake: 1 minute, 32 seconds ago
+  transfer: 1.00 KiB received, 3.07 KiB sent
+PING 10.15.10.1 (10.15.10.1) 56(84) bytes of data.
+64 bytes from 10.15.10.1: icmp_seq=1 ttl=64 time=0.338 ms
+64 bytes from 10.15.10.1: icmp_seq=2 ttl=64 time=0.415 ms
+
+--- 10.15.10.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1009ms
+rtt min/avg/max/mdev = 0.338/0.376/0.415/0.038 ms
+PING 10.15.3.1 (10.15.3.1) 56(84) bytes of data.
+64 bytes from 10.15.3.1: icmp_seq=1 ttl=61 time=0.973 ms
+64 bytes from 10.15.3.1: icmp_seq=2 ttl=61 time=1.34 ms
+
+--- 10.15.3.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.973/1.158/1.343/0.185 ms

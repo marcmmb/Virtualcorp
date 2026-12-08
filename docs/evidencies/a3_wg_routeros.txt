@@ -1,0 +1,55 @@
+mikrotik0 | CHANGED => {
+    "changed": true,
+    "stdout": [
+        "Flags: X - disabled; R - running \n 0  R ;;; VirtualCorp VPN\n      name=\"wg-vcorp\" mtu=1420 listen-port=51820 public-key=\"o80S8Me7t7t0noYUPuPwcpLh+BkYpKXJku2dmLgoQGg=\"",
+        "Flags: X - disabled; D - dynamic \n 0    ;;; marc-portatil\n      interface=wg-vcorp name=\"peer1\" public-key=\"m03lyoikmFnxA7e9x2DcDs3sLm1rdLLPfNoXM924oEM=\" endpoint-address=\"\" endpoint-port=0 current-endpoint-address=10.0.2.2 current-endpoint-port=43977 allowed-address=10.15.10.2/32 client-endpoint=\"\" client-allowed-address=\"\" rx=2872 tx=1448 last-handshake=1m36s",
+        "Columns: ADDRESS, NETWORK, INTERFACE, VRF\n# ADDRESS        NETWORK     INTERFACE  VRF \n;;; vcorp-wg\n0 10.15.10.1/24  10.15.10.0  wg-vcorp   main",
+        "Columns: LIST, ADDRESS, CREATION-TIME\n# LIST              ADDRESS         CREATION-TIME      \n;;; vcorp-wg\n0 vcorp-wg-allowed  10.15.0.128/26  2026-12-08 17:35:37\n;;; vcorp-wg\n1 vcorp-wg-allowed  10.15.0.192/27  2026-12-08 17:35:38\n;;; vcorp-wg\n2 vcorp-wg-allowed  10.15.0.0/25    2026-12-08 17:35:39\n;;; vcorp-wg\n3 vcorp-wg-allowed  10.15.1.0/24    2026-12-08 17:35:40\n;;; vcorp-wg\n4 vcorp-wg-allowed  10.15.2.0/24    2026-12-08 17:35:41\n;;; vcorp-wg\n5 vcorp-wg-allowed  10.15.3.0/25    2026-12-08 17:35:42",
+        "Flags: X - disabled, I - invalid; D - dynamic \n 0    ;;; vcorp-wg-input\n      chain=input action=accept protocol=udp dst-port=51820 \n\n 1    ;;; vcorp-wg-forward-allow\n      chain=forward action=accept src-address=10.15.10.0/24 dst-address-list=vcorp-wg-allowed \n\n 2    ;;; vcorp-wg-forward-drop\n      chain=forward action=drop src-address=10.15.10.0/24"
+    ],
+    "stdout_lines": [
+        [
+            "Flags: X - disabled; R - running ",
+            " 0  R ;;; VirtualCorp VPN",
+            "      name=\"wg-vcorp\" mtu=1420 listen-port=51820 public-key=\"o80S8Me7t7t0noYUPuPwcpLh+BkYpKXJku2dmLgoQGg=\""
+        ],
+        [
+            "Flags: X - disabled; D - dynamic ",
+            " 0    ;;; marc-portatil",
+            "      interface=wg-vcorp name=\"peer1\" public-key=\"m03lyoikmFnxA7e9x2DcDs3sLm1rdLLPfNoXM924oEM=\" endpoint-address=\"\" endpoint-port=0 current-endpoint-address=10.0.2.2 current-endpoint-port=43977 allowed-address=10.15.10.2/32 client-endpoint=\"\" client-allowed-address=\"\" rx=2872 tx=1448 last-handshake=1m36s"
+        ],
+        [
+            "Columns: ADDRESS, NETWORK, INTERFACE, VRF",
+            "# ADDRESS        NETWORK     INTERFACE  VRF ",
+            ";;; vcorp-wg",
+            "0 10.15.10.1/24  10.15.10.0  wg-vcorp   main"
+        ],
+        [
+            "Columns: LIST, ADDRESS, CREATION-TIME",
+            "# LIST              ADDRESS         CREATION-TIME      ",
+            ";;; vcorp-wg",
+            "0 vcorp-wg-allowed  10.15.0.128/26  2026-12-08 17:35:37",
+            ";;; vcorp-wg",
+            "1 vcorp-wg-allowed  10.15.0.192/27  2026-12-08 17:35:38",
+            ";;; vcorp-wg",
+            "2 vcorp-wg-allowed  10.15.0.0/25    2026-12-08 17:35:39",
+            ";;; vcorp-wg",
+            "3 vcorp-wg-allowed  10.15.1.0/24    2026-12-08 17:35:40",
+            ";;; vcorp-wg",
+            "4 vcorp-wg-allowed  10.15.2.0/24    2026-12-08 17:35:41",
+            ";;; vcorp-wg",
+            "5 vcorp-wg-allowed  10.15.3.0/25    2026-12-08 17:35:42"
+        ],
+        [
+            "Flags: X - disabled, I - invalid; D - dynamic ",
+            " 0    ;;; vcorp-wg-input",
+            "      chain=input action=accept protocol=udp dst-port=51820 ",
+            "",
+            " 1    ;;; vcorp-wg-forward-allow",
+            "      chain=forward action=accept src-address=10.15.10.0/24 dst-address-list=vcorp-wg-allowed ",
+            "",
+            " 2    ;;; vcorp-wg-forward-drop",
+            "      chain=forward action=drop src-address=10.15.10.0/24"
+        ]
+    ]
+}

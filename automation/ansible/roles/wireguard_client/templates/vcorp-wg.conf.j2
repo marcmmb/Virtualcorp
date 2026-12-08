@@ -1,0 +1,11 @@
+# VirtualCorp - Delegació 15 - Client WireGuard {{ wg_client_name }}
+# Generat per Ansible. Conté una clau privada: NO s'ha de versionar ni compartir.
+[Interface]
+PrivateKey = {{ wg_client_private_key }}
+Address = {{ wg_client_ip }}/{{ wg_client_prefix }}
+
+[Peer]
+PublicKey = {{ wg_server_public_key }}
+Endpoint = {{ wg_endpoint_host }}:{{ wg_endpoint_port }}
+AllowedIPs = {{ ([wg_tunnel_network] + wg_allowed_networks) | join(', ') }}
+PersistentKeepalive = 25

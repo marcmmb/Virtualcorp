@@ -1,0 +1,140 @@
+---
+# Configura el servidor WireGuard a mikrotik0 (RouterOS, network_cli).
+# Cada objecte es consulta abans de crear-lo: el rol és idempotent.
+
+# --- 1. Reenviament UDP de VirtualBox (s'executa al node de control) ---
+- name: Consultar la configuració de VirtualBox de {{ wg_vbox_vm }}
+  ansible.builtin.command:
+    argv:
+      - "{{ hostvars['localhost']['vboxmanage_bin'] }}"
+      - showvminfo
+      - "{{ wg_vbox_vm }}"
+      - --machinereadable
+  register: wg_vbox_info
+  changed_when: false
+  delegate_to: localhost
+
+- name: Crear el reenviament UDP {{ wg_endpoint_host }}:{{ wg_endpoint_port }} -> {{ wg_vbox_vm }}:{{ wg_listen_port }}
+  ansible.builtin.command:
+    argv:
+      - "{{ hostvars['localhost']['vboxmanage_bin'] }}"
+      - controlvm
+      - "{{ wg_vbox_vm }}"
+      - natpf1
+      - "{{ wg_vbox_rule_name }},udp,{{ wg_endpoint_host }},{{ wg_endpoint_port }},,{{ wg_listen_port }}"
+  when: (wg_vbox_rule_name ~ ',udp,' ~ wg_endpoint_host) not in wg_vbox_info.stdout
+  changed_when: true
+  delegate_to: localhost
+
+# --- 2. Interfície WireGuard ---
+- name: Comprovar si existeix la interfície {{ wg_interface }}
+  community.routeros.command:
+    commands:
+      - ':put [:len [/interface wireguard find where name="{{ wg_interface }}"]]'
+  register: wg_if
+  changed_when: false
+
+- name: Crear la interfície {{ wg_interface }} (RouterOS genera la clau privada)
+  community.routeros.command:
+    commands:
+      - '/interface wireguard add name={{ wg_interface }} listen-port={{ wg_listen_port }} comment="VirtualCorp VPN"'
+  when: wg_if.stdout[0] | trim == '0'
+  changed_when: true
+
+# --- 3. Adreça del túnel ---
+- name: Comprovar l'adreça {{ wg_server_address }}
+  community.routeros.command:
+    commands:
+      - ':put [:len [/ip address find where interface="{{ wg_interface }}" and address="{{ wg_server_address }}"]]'
+  register: wg_addr
+  changed_when: false
+
+- name: Assignar l'adreça {{ wg_server_address }} a {{ wg_interface }}
+  community.routeros.command:
+    commands:
+      - '/ip address add address={{ wg_server_address }} interface={{ wg_interface }} comment=vcorp-wg'
+  when: wg_addr.stdout[0] | trim == '0'
+  changed_when: true
+
+# --- 4. Peer del client ---
+- name: Comprovar el peer {{ wg_client_name }}
+  community.routeros.command:
+    commands:
+      - ':put [:len [/interface wireguard peers find where interface="{{ wg_interface }}" and comment="{{ wg_client_name }}" and public-key="{{ wg_client_public_key }}"]]'
+  register: wg_peer
+  changed_when: false
+
+- name: Registrar el peer {{ wg_client_name }} ({{ wg_client_ip }}/32)
+  community.routeros.command:
+    commands:
+      - '/interface wireguard peers remove [find where comment="{{ wg_client_name }}"]'
+      - '/interface wireguard peers add interface={{ wg_interface }} public-key="{{ wg_client_public_key }}" allowed-address={{ wg_client_ip }}/32 comment="{{ wg_client_name }}"'
+  when: wg_peer.stdout[0] | trim == '0'
+  changed_when: true
+
+# --- 5. Llista de xarxes autoritzades ---
+- name: Comprovar les xarxes autoritzades a {{ wg_address_list }}
+  community.routeros.command:
+    commands:
+      - ':put [:len [/ip firewall address-list find where list="{{ wg_address_list }}" and address="{{ item }}"]]'
+  loop: "{{ wg_allowed_networks }}"
+  register: wg_al
+  changed_when: false
+
+- name: Afegir les xarxes que falten a {{ wg_address_list }}
+  community.routeros.command:
+    commands:
+      - '/ip firewall address-list add list={{ wg_address_list }} address={{ item.item }} comment=vcorp-wg'
+  loop: "{{ wg_al.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout[0] | trim == '0'
+  changed_when: true
+
+# --- 6. Tallafoc ---
+- name: Consultar les regles del tallafoc
+  community.routeros.command:
+    commands:
+      - ':put [:len [/ip firewall filter find]]'
+      - ':put [:len [/ip firewall filter find where comment="vcorp-wg-input"]]'
+      - ':put [:len [/ip firewall filter find where comment="vcorp-wg-forward-allow"]]'
+      - ':put [:len [/ip firewall filter find where comment="vcorp-wg-forward-drop"]]'
+  register: wg_fw
+  changed_when: false
+
+- name: Acceptar el port UDP {{ wg_listen_port }} a input (abans de qualsevol altra regla)
+  community.routeros.command:
+    commands:
+      - "/ip firewall filter add chain=input protocol=udp dst-port={{ wg_listen_port }} action=accept comment=vcorp-wg-input{{ wg_place }}"
+  vars:
+    wg_place: "{{ ' place-before=[:pick [find] 0]' if (wg_fw.stdout[0] | trim | int) > 0 else '' }}"
+  when: wg_fw.stdout[1] | trim == '0'
+  changed_when: true
+
+- name: Permetre el túnel només cap a les xarxes autoritzades (forward)
+  community.routeros.command:
+    commands:
+      - "/ip firewall filter add chain=forward src-address={{ wg_tunnel_network }} dst-address-list={{ wg_address_list }} action=accept comment=vcorp-wg-forward-allow{{ wg_place }}"
+  vars:
+    wg_place: "{{ ' place-before=[find comment=vcorp-wg-forward-drop]' if wg_fw.stdout[3] | trim != '0' else '' }}"
+  when: wg_fw.stdout[2] | trim == '0'
+  changed_when: true
+
+- name: Descartar la resta de trànsit del túnel (forward)
+  community.routeros.command:
+    commands:
+      - "/ip firewall filter add chain=forward src-address={{ wg_tunnel_network }} action=drop comment=vcorp-wg-forward-drop"
+  when: wg_fw.stdout[3] | trim == '0'
+  changed_when: true
+
+# --- 7. Clau pública del servidor (per al fitxer del client) ---
+- name: Llegir la clau pública de {{ wg_interface }}
+  community.routeros.command:
+    commands:
+      - ':put [/interface wireguard get [find where name="{{ wg_interface }}"] public-key]'
+  register: wg_srv_pub
+  changed_when: false
+
+- name: Desar la clau pública del servidor
+  ansible.builtin.set_fact:
+    wg_server_public_key: "{{ wg_srv_pub.stdout[0] | trim }}"
