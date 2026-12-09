@@ -5,7 +5,9 @@
   "Dhcp4": {
     "interfaces-config": {
       "interfaces": [ "{{ kea_interface }}" ],
-      "dhcp-socket-type": "raw"
+      "dhcp-socket-type": "raw",
+      "service-sockets-max-retries": 20,
+      "service-sockets-retry-wait-time": 3000
     },
     "lease-database": {
       "type": "memfile",
